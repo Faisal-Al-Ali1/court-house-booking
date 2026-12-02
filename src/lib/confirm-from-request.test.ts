@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { confirmFromRequest } from "./confirm-from-request.ts";
+import { confirmFromRequest, confirmedSlotForPage } from "./confirm-from-request.ts";
+import { isValidSlotId } from "./slots.ts";
 import { signRef } from "./signed-ref.ts";
 import type { Result } from "../core/types/results/results.ts";
 import type { Booking } from "../repositories/bookings/types.ts";
@@ -107,4 +108,78 @@ test("no cookie means the secret is never needed", async () => {
     }),
     null,
   );
+});
+
+const signed = () => signRef("a@example.com", SECRET);
+const page = { getSecret, isValidSlotId };
+
+test("closed: a valid cookie and a live booking confirm on the plain link", async () => {
+  const { loadActive } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: undefined, cookie: signed(), closed: true, loadActive }),
+    SLOT,
+  );
+});
+
+test("closed: a cancelled booking confirms nothing", async () => {
+  const { loadActive } = loader({ type: "success", data: [{ ...booking, cancelledAt: new Date() }] });
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: undefined, cookie: signed(), closed: true, loadActive }),
+    null,
+  );
+});
+
+test("closed: a tampered cookie confirms nothing and never reads the database", async () => {
+  const { loadActive, calls } = loader(ok);
+  for (const cookie of ["a@example.com", signRef("a@example.com", "other"), "x.y"]) {
+    assert.equal(
+      await confirmedSlotForPage({ ...page, booked: undefined, cookie, closed: true, loadActive }),
+      null,
+    );
+  }
+  assert.equal(calls.count, 0);
+});
+
+test("closed: no cookie confirms nothing and never reads the database", async () => {
+  const { loadActive, calls } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: undefined, cookie: undefined, closed: true, loadActive }),
+    null,
+  );
+  assert.equal(calls.count, 0);
+});
+
+test("closed: a live booking whose slot is not a current slot confirms nothing", async () => {
+  const { loadActive } = loader({ type: "success", data: [{ ...booking, slotId: "2026-11-28T11:20" }] });
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: undefined, cookie: signed(), closed: true, loadActive }),
+    null,
+  );
+});
+
+test("open: a valid cookie without the booked parameter confirms nothing, so the form stays reachable", async () => {
+  const { loadActive, calls } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: undefined, cookie: signed(), closed: false, loadActive }),
+    null,
+  );
+  assert.equal(calls.count, 0);
+});
+
+test("open: a matching booked parameter confirms as before", async () => {
+  const { loadActive, calls } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: SLOT, cookie: signed(), closed: false, loadActive }),
+    SLOT,
+  );
+  assert.equal(calls.count, 1);
+});
+
+test("closed: a matching booked parameter confirms with one read of the database", async () => {
+  const { loadActive, calls } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: SLOT, cookie: signed(), closed: true, loadActive }),
+    SLOT,
+  );
+  assert.equal(calls.count, 1);
 });

@@ -10,10 +10,10 @@ import { bookingsRepo } from "@/repositories/bookings";
 import { isFailure } from "@/core/types/results/results";
 import { BOOKED_COOKIE } from "@/lib/booked-cookie";
 import { isBookingClosed } from "@/lib/booking-window";
-import { confirmFromRequest } from "@/lib/confirm-from-request";
-import { readMeetUrl } from "@/lib/meet-url";
+import { confirmedSlotForPage } from "@/lib/confirm-from-request";
+import { meetUrlForConfirmed } from "@/lib/meet-url";
 import { requireSessionSecret } from "@/lib/signed-ref";
-import { generateSlots, isSlotPast } from "@/lib/slots";
+import { generateSlots, isSlotPast, isValidSlotId } from "@/lib/slots";
 import { PageClient } from "./page-client";
 
 export const preferredRegion = "fra1";
@@ -53,6 +53,7 @@ export default async function HomePage({
 
   const taken = new Set(result.data ?? []);
   const now = new Date();
+  const closed = isBookingClosed(now);
   const slots = generateSlots().map((slot) => ({
     id: slot.id,
     date: slot.date,
@@ -64,13 +65,15 @@ export default async function HomePage({
   const contactEmail = (process.env.MAIL_REPLY_TO ?? "").trim();
 
   const jar = await cookies();
-  const confirmedSlotId = await confirmFromRequest({
+  const confirmedSlotId = await confirmedSlotForPage({
     booked,
     cookie: jar.get(BOOKED_COOKIE)?.value,
+    closed,
+    isValidSlotId,
     getSecret: requireSessionSecret,
     loadActive: () => bookingsRepo.listActive(),
   });
-  const meetUrl = confirmedSlotId === null ? null : readMeetUrl();
+  const meetUrl = meetUrlForConfirmed(confirmedSlotId);
 
   return (
     <>
@@ -80,7 +83,7 @@ export default async function HomePage({
         slots={slots}
         confirmedSlotId={confirmedSlotId}
         contactEmail={contactEmail}
-        closed={isBookingClosed(now)}
+        closed={closed}
         meetUrl={meetUrl}
       />
     </>
