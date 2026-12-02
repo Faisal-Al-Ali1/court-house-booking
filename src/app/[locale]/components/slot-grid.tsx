@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
+import { SlotTime } from "@/core/new-components/common/slot-time";
 import { formatSlotTime } from "@/lib/format-time";
 import { eventDates } from "@/lib/slots";
 import { SlotButton } from "./slot-button";
@@ -55,7 +56,7 @@ export function SlotGrid({
                   <SlotButton
                     key={slot.id}
                     slot={slot}
-                    label={formatSlotTime(slot, locale)}
+                    locale={locale}
                     selected={slot.id === selectedId}
                     onSelect={onSelect}
                     describedBy={headingId}
@@ -73,8 +74,12 @@ export function SlotGrid({
             <p>
               {t.rich("grid.summary", {
                 time: formatSlotTime(selected, locale),
-                n: (chunks) => (
-                  <LtrRun className="font-semibold">{chunks}</LtrRun>
+                n: () => (
+                  <SlotTime
+                    slot={selected}
+                    locale={locale}
+                    className="font-semibold"
+                  />
                 ),
               })}
             </p>

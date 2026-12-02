@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
+import { RichText } from "@/core/new-components/common/ltr-run";
+import { SlotTime } from "@/core/new-components/common/slot-time";
 import { formatSlotTime } from "@/lib/format-time";
 import { cancelBooking } from "../actions/cancel-booking";
 import type { CancelConfirmProps } from "../types/cancel-confirm-props";
@@ -89,7 +90,9 @@ export function CancelConfirm({
                 locale,
               ),
               who: (chunks) => <bdi className="font-semibold">{chunks}</bdi>,
-              n: (chunks) => <LtrRun className="font-semibold">{chunks}</LtrRun>,
+              n: () => (
+                <SlotTime slot={row} locale={locale} className="font-semibold" />
+              ),
             })}
           </p>
           {failed ? (

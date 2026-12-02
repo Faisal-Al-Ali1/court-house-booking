@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LtrRun, RichText } from "../ltr-run";
+import { RichText } from "../ltr-run";
 import type { DropdownProps } from "./dropdown-props";
 
 const TRIGGER =
@@ -120,7 +120,9 @@ export function Dropdown({
         >
           {selected ? (
             <>
-              <LtrRun>{selected.label}</LtrRun>
+              <span>
+                <RichText>{selected.label}</RichText>
+              </span>
               {selected.detail ? (
                 <span className="text-sm text-ink-muted">
                   <RichText>{selected.detail}</RichText>
@@ -167,7 +169,9 @@ export function Dropdown({
                 index === active ? "bg-accent text-accent-ink" : "text-ink"
               }`}
             >
-              <LtrRun>{option.label}</LtrRun>
+              <span>
+                <RichText>{option.label}</RichText>
+              </span>
               {option.detail ? (
                 <span
                   className={`text-sm ${index === active ? "text-accent-ink" : "text-ink-muted"}`}

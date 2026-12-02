@@ -1,10 +1,10 @@
 import { useTranslations } from "next-intl";
-import { LtrRun } from "@/core/new-components/common/ltr-run";
+import { SlotTime } from "@/core/new-components/common/slot-time";
 import type { SlotButtonProps } from "../types/slot-button-props";
 
 export function SlotButton({
   slot,
-  label,
+  locale,
   selected,
   onSelect,
   describedBy,
@@ -32,7 +32,11 @@ export function SlotButton({
       <span
         className={`flex min-h-14 flex-col items-center justify-center rounded-md border px-2 py-2 text-center peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent ${surface}`}
       >
-        <LtrRun className="text-base font-semibold">{label}</LtrRun>
+        <SlotTime
+          slot={slot}
+          locale={locale}
+          className="text-base font-semibold"
+        />
         {status ? (
           <span className="text-xs">{status}</span>
         ) : selected ? (

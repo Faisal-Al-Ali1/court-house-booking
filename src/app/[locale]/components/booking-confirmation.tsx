@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { EVENT_CONFIG } from "@/core/config/event";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
+import { SlotTime } from "@/core/new-components/common/slot-time";
 import { formatSlotTime } from "@/lib/format-time";
 import { icsHref } from "@/lib/ics-href";
 import type { BookingConfirmationProps } from "../types/booking-confirmation-props";
@@ -26,7 +27,9 @@ export function BookingConfirmation({
       <p className="mt-1 text-lg">
         {t.rich("confirmed.body", {
           time: formatSlotTime(slot, locale),
-          n: (chunks) => <LtrRun className="font-semibold">{chunks}</LtrRun>,
+          n: () => (
+            <SlotTime slot={slot} locale={locale} className="font-semibold" />
+          ),
         })}
       </p>
 
@@ -34,7 +37,7 @@ export function BookingConfirmation({
         <div>
           <dt className="text-sm text-ink-muted">{c("timeLabel")}</dt>
           <dd className="mt-1 text-2xl font-bold">
-            <LtrRun>{formatSlotTime(slot, locale)}</LtrRun>
+            <SlotTime slot={slot} locale={locale} />
           </dd>
         </div>
         <div>
