@@ -16,11 +16,9 @@ const env = {
   MAIL_FROM: "disabled-for-local-check",
   NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
 };
-if (withMeet) {
-  env.MEET_URL = "https://meet.google.com/abc-defg-hij";
-} else {
-  delete env.MEET_URL;
-}
+env.MEET_URL = withMeet
+  ? "https://meet.google.com/abc-defg-hij"
+  : "unset-for-local-check";
 
 const indexes = spawnSync(process.execPath, ["scripts/ensure-indexes.mjs"], {
   env,
