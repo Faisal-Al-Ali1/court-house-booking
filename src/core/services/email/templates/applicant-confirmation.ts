@@ -1,3 +1,4 @@
+import { INTERVIEW_RULE_KEYS } from "../../../../lib/interview-rules.ts";
 import type { Locale } from "../../../i18n/routing.ts";
 import { isolateText } from "../isolate.ts";
 import type { SlotFacts } from "../slot-facts.ts";
@@ -40,6 +41,10 @@ export function renderApplicantConfirmation({
       meetUrl === null
         ? []
         : [{ label: t("confirmation.joinMeet"), url: meetUrl }],
+    titledList: {
+      title: t("confirmation.rulesTitle"),
+      items: INTERVIEW_RULE_KEYS.map((key) => t(`confirmation.rules.${key}`)),
+    },
     footer: t("email.footer"),
   };
   return {

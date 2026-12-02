@@ -4,6 +4,7 @@ import { EMAIL_LOGO_URL, SITE_NAME } from "../../../constants/site.ts";
 
 export type EmailRow = { label: string; value: string };
 export type EmailLink = { label: string; url: string };
+export type EmailTitledList = { title: string; items: readonly string[] };
 
 export type EmailContent = {
   locale: Locale;
@@ -11,6 +12,7 @@ export type EmailContent = {
   paragraphs: readonly string[];
   rows: readonly EmailRow[];
   links: readonly EmailLink[];
+  titledList?: EmailTitledList;
   footer: string;
 };
 
@@ -39,6 +41,12 @@ export function renderHtml(content: EmailContent): string {
         `<p style="margin:16px 0 0"><a href="${escapeHtml(link.url)}">${isolateHtml(link.label, locale)}</a></p>`,
     )
     .join("");
+  const listPadding = locale === "ar" ? "padding:0 24px 0 0" : "padding:0 0 0 24px";
+  const titledList = content.titledList
+    ? `<p style="margin:24px 0 8px;font-weight:bold">${isolateHtml(content.titledList.title, locale)}</p><ul dir="${direction}" style="margin:0;${listPadding};text-align:${align}">${content.titledList.items
+        .map((item) => `<li style="margin:0 0 6px">${isolateHtml(item, locale)}</li>`)
+        .join("")}</ul>`
+    : "";
   const logo = `<p style="margin:0 0 20px;text-align:${align}"><img src="${escapeHtml(EMAIL_LOGO_URL)}" dir="ltr" alt="${escapeHtml(SITE_NAME)}" width="200" height="54" style="border:0;max-width:200px;height:auto"></p>`;
   return [
     "<!doctype html>",
@@ -51,6 +59,7 @@ export function renderHtml(content: EmailContent): string {
     paragraphs,
     table,
     links,
+    titledList,
     `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #ddd;font-size:13px;color:#555">${isolateHtml(content.footer, locale)}</p>`,
     "</div>",
     "</body>",
@@ -71,6 +80,14 @@ export function renderText(content: EmailContent): string {
   }
   for (const link of content.links) {
     blocks.push(`${isolateText(link.label, locale)}\n${link.url}`);
+  }
+  if (content.titledList) {
+    blocks.push(
+      [
+        isolateText(content.titledList.title, locale),
+        ...content.titledList.items.map((item) => `- ${isolateText(item, locale)}`),
+      ].join("\n"),
+    );
   }
   blocks.push(isolateText(content.footer, locale));
   return blocks.join("\n\n");

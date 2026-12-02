@@ -23,6 +23,7 @@ What changed for the applicant: eighteen online slots over Tuesday 8, Wednesday 
 - `booking.closed.alreadyBooked` (new): a line on the closed panel telling a booked applicant on another device that their Google Meet link is in the confirmation email and the calendar file.
 - `interviewer.walkIn.added`: no longer claims the email was sent, because it is sent after the response; it now asks the interviewer to send the link by hand if the email does not arrive.
 - `email.confirmation.intro`, **Arabic only**: reworded so it cannot be read as "your interview was confirmed online". The English is unchanged.
+- `confirmation.rulesTitle`, `confirmation.rules.camera`, `confirmation.rules.microphone`, `confirmation.rules.attire`, `confirmation.rules.connection` (new): the interview rules shown on the confirmation screen and in the confirmation email, in the table at the end.
 
 **Removed:** the whole `venue` object, `booking.eventDate`, `booking.grid.morning`, `booking.grid.evening`, `booking.grid.break`, `confirmation.venueLabel`, `confirmation.openMap`.
 
@@ -308,6 +309,11 @@ These keys are new, written by the developer in Arabic and English for the move 
 | `confirmation.meetPending` | Your Google Meet link will be sent to you by email before your interview. |
 | `confirmation.calendarLocation` | Google Meet |
 | `confirmation.calendarJoin` | Join on Google Meet: {url} |
+| `confirmation.rulesTitle` | Before your interview (Added later on 2 December 2026, with the four rules below; shown on the confirmation screen and in the confirmation email.) |
+| `confirmation.rules.camera` | Keep your camera on throughout the interview. (Added later on 2 December 2026.) |
+| `confirmation.rules.microphone` | Make sure your microphone is clear. (Added later on 2 December 2026.) |
+| `confirmation.rules.attire` | Dress appropriately. (Added later on 2 December 2026.) |
+| `confirmation.rules.connection` | Check your internet connection beforehand. (Added later on 2 December 2026.) |
 
 Also reworded on 2 December 2026, not new keys and so not in the table above, with the new English: `interviewer.walkIn.open` ("Add an applicant", was "Add a walk-in"), `interviewer.walkIn.title` ("Add an applicant", was "Add a walk-in"), `interviewer.attendance.arrived` ("Attended", was "Arrived"), `interviewer.attendance.markArrived` ("Mark {name} as attended") and `interviewer.stats.arrived` ("Attended", was "Arrived"). The stored attendance values and the CSV column values did not change. Reworded later the same day: `interviewer.walkIn.added` ("The applicant was added. A confirmation email with the Google Meet link is being sent; if it does not reach them, send them the link yourself.", was "The applicant was added and sent a confirmation email.").
 

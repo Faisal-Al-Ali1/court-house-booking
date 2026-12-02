@@ -82,7 +82,14 @@
     "duration": "<n>{minutes}</n> minutes",
     "addToCalendar": "Add to calendar",
     "calendarHint": "Downloads a calendar file you can open on your phone or computer.",
-    "timeLabel": "Time"
+    "timeLabel": "Time",
+    "rulesTitle": "Before your interview",
+    "rules": {
+      "camera": "Keep your camera on throughout the interview.",
+      "microphone": "Make sure your microphone is clear.",
+      "attire": "Dress appropriately.",
+      "connection": "Check your internet connection beforehand."
+    }
   },
   "email": {
     "durationValue": "{minutes} minutes",

@@ -400,6 +400,87 @@ test("a missing translation key is logged by name and code only", async () => {
   assert.ok(!lines[0].includes("nothing"));
 });
 
+const RULES = {
+  en: {
+    title: "Before your interview",
+    items: [
+      "Keep your camera on throughout the interview.",
+      "Make sure your microphone is clear.",
+      "Dress appropriately.",
+      "Check your internet connection beforehand.",
+    ],
+  },
+  ar: {
+    title: "قبل المقابلة",
+    items: [
+      "يُرجى إبقاء الكاميرا مفتوحة طوال المقابلة.",
+      "يُرجى التأكد من وضوح صوت الميكروفون.",
+      "يُرجى الالتزام بلباس لائق.",
+      "يُرجى التحقق من اتصالك بالإنترنت قبل الموعد.",
+    ],
+  },
+} as const;
+
+function assertInOrder(body: string, parts: readonly string[], label: string) {
+  let from = -1;
+  for (const part of parts) {
+    const at = body.indexOf(part, from + 1);
+    assert.ok(at > from, `${label}: ${part}`);
+    from = at;
+  }
+}
+
+for (const meetUrl of [MEET, null]) {
+  test(`an English confirmation lists the interview rules in order (${meetUrl ? "with" : "without"} a link)`, async () => {
+    const { senders, sent } = harness(undefined, meetUrl);
+    await senders.sendBookingConfirmation(booking());
+    const [message] = sent;
+    assertInOrder(message.html, [RULES.en.title, ...RULES.en.items], "html");
+    assertInOrder(message.text, [RULES.en.title, ...RULES.en.items], "text");
+  });
+}
+
+test("an Arabic confirmation lists the Arabic rules in a right-to-left list", async () => {
+  const { senders, sent } = harness();
+  await senders.sendBookingConfirmation(booking({ locale: "ar" }));
+  const [message] = sent;
+  assertInOrder(message.html, [RULES.ar.title, ...RULES.ar.items], "html");
+  assertInOrder(message.text, [RULES.ar.title, ...RULES.ar.items], "text");
+  assert.match(message.html, /<ul[^>]*\sdir="rtl"/);
+});
+
+test("in the plain-text confirmation each rule is its own line starting with a dash", async () => {
+  const { senders, sent } = harness();
+  await senders.sendBookingConfirmation(booking());
+  await senders.sendBookingConfirmation(booking({ locale: "ar" }));
+  const [en, ar] = sent;
+  const enLines = en.text.split("\n");
+  const arLines = ar.text.split("\n");
+  for (const item of RULES.en.items) {
+    assert.ok(enLines.includes(`- ${item}`), item);
+  }
+  for (const item of RULES.ar.items) {
+    assert.ok(arLines.includes(`- ${item}`), item);
+  }
+  assert.ok(enLines.includes(RULES.en.title));
+});
+
+test("a cancellation and an interviewer notification carry no interview rules", async () => {
+  const { senders, sent } = harness();
+  for (const locale of ["en", "ar"] as const) {
+    await senders.sendCancellation(booking({ locale }));
+    await senders.sendInterviewerNotification({ ...booking({ locale }), phone: APPLICANT_PHONE });
+  }
+  assert.equal(sent.length, 4);
+  for (const message of sent) {
+    for (const part of [RULES.en.title, ...RULES.en.items, RULES.ar.title, ...RULES.ar.items]) {
+      assert.ok(!message.html.includes(part), `html: ${part}`);
+      assert.ok(!message.text.includes(part), `text: ${part}`);
+    }
+    assert.ok(!message.html.includes("<ul"));
+  }
+});
+
 test("sendCancellation reports whether the email went", async () => {
   const delivered = harness(async () => undefined);
   assert.equal(await delivered.senders.sendCancellation(booking()), true);
