@@ -179,7 +179,7 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
               <p className="text-2xl font-bold">
                 <LtrRun>
                   {formatSlotTime(
-                    { id: next.slotId, startMinutes: next.startMinutes },
+                    { startMinutes: next.startMinutes },
                     locale,
                   )}
                 </LtrRun>

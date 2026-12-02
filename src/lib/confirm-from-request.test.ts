@@ -6,7 +6,7 @@ import type { Result } from "../core/types/results/results.ts";
 import type { Booking } from "../repositories/bookings/types.ts";
 
 const SECRET = "test-secret";
-const SLOT = "2026-11-28T16:00";
+const SLOT = "2026-12-09T18:00";
 const booking: Booking = {
   slotId: SLOT,
   name: "A",

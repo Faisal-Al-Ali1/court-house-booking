@@ -4,7 +4,7 @@ import { routing } from "@/core/i18n/routing";
 import { bookingsRepo } from "@/repositories/bookings";
 import { errorCodeOf } from "@/core/types/results/failures";
 import { isFailure } from "@/core/types/results/results";
-import { toCsv } from "@/lib/csv";
+import { csvFileName, toCsv } from "@/lib/csv";
 import { isSignedIn } from "../../utils/is-signed-in";
 
 export const preferredRegion = "fra1";
@@ -39,7 +39,7 @@ export async function GET(
     headers: {
       ...NO_STORE,
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="interviews-${EVENT_CONFIG.date}.csv"`,
+      "Content-Disposition": `attachment; filename="${csvFileName(EVENT_CONFIG.dates)}"`,
     },
   });
 }

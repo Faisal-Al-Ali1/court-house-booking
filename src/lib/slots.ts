@@ -1,14 +1,9 @@
-import { EVENT_CONFIG } from "../core/config/event.ts";
+import { EVENT_CONFIG, type EventDate } from "../core/config/event.ts";
+import { eventInstant, parseClock } from "./event-time.ts";
 
-export type Slot = { id: string; startMinutes: number };
+export type Slot = { id: string; date: EventDate; startMinutes: number };
 
 const MINUTES_PER_HOUR = 60;
-const MS_PER_MINUTE = 60_000;
-
-function parseClock(clock: string): number {
-  const [hours, minutes] = clock.split(":").map(Number);
-  return hours * MINUTES_PER_HOUR + minutes;
-}
 
 function formatClock(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
@@ -19,19 +14,22 @@ function formatClock(totalMinutes: number): string {
 function buildSlots(): readonly Slot[] {
   const step = EVENT_CONFIG.interviewMinutes + EVENT_CONFIG.gapMinutes;
   const slots: Slot[] = [];
-  for (const [windowStart, windowEnd] of EVENT_CONFIG.windows) {
-    const end = parseClock(windowEnd);
-    for (
-      let start = parseClock(windowStart);
-      start + EVENT_CONFIG.interviewMinutes <= end;
-      start += step
-    ) {
-      slots.push(
-        Object.freeze({
-          id: `${EVENT_CONFIG.date}T${formatClock(start)}`,
-          startMinutes: start,
-        }),
-      );
+  for (const date of EVENT_CONFIG.dates) {
+    for (const [windowStart, windowEnd] of EVENT_CONFIG.windows) {
+      const end = parseClock(windowEnd);
+      for (
+        let start = parseClock(windowStart);
+        start + EVENT_CONFIG.interviewMinutes <= end;
+        start += step
+      ) {
+        slots.push(
+          Object.freeze({
+            id: `${date}T${formatClock(start)}`,
+            date,
+            startMinutes: start,
+          }),
+        );
+      }
     }
   }
   return Object.freeze(slots);
@@ -55,6 +53,10 @@ export function generateSlots(): readonly Slot[] {
   return SLOTS;
 }
 
+export function eventDates(): readonly EventDate[] {
+  return EVENT_CONFIG.dates;
+}
+
 export function slotWindows(): readonly SlotWindow[] {
   return WINDOWS;
 }
@@ -64,9 +66,7 @@ export function isValidSlotId(id: string): boolean {
 }
 
 export function slotStartUtc(slot: Slot): Date {
-  const [year, month, day] = EVENT_CONFIG.date.split("-").map(Number);
-  const utcMinutes = slot.startMinutes - EVENT_CONFIG.utcOffsetMinutes;
-  return new Date(Date.UTC(year, month - 1, day) + utcMinutes * MS_PER_MINUTE);
+  return eventInstant(slot.date, slot.startMinutes);
 }
 
 export function isSlotPast(slot: Slot, now: Date): boolean {

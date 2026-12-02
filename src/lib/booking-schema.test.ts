@@ -60,7 +60,7 @@ test("normalises a decomposed name to NFC", () => {
 
 test("rejects a slot id outside the generated grid", () => {
   assert.deepEqual(
-    messagesFor(valid({ slotId: "2026-11-28T10:07" }), "slotId"),
+    messagesFor(valid({ slotId: "2026-12-08T18:07" }), "slotId"),
     ["slotInvalid"],
   );
 });

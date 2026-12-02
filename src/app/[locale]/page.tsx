@@ -53,6 +53,7 @@ export default async function HomePage({
   const now = new Date();
   const slots = generateSlots().map((slot) => ({
     id: slot.id,
+    date: slot.date,
     startMinutes: slot.startMinutes,
     taken: taken.has(slot.id),
     past: isSlotPast(slot, now),

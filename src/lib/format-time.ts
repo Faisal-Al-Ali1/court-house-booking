@@ -9,7 +9,7 @@ const MERIDIEM = Object.freeze({
   ar: Object.freeze({ am: "ص", pm: "م" }),
 });
 
-export function formatSlotTime(slot: Slot, locale: Locale): string {
+export function formatSlotTime(slot: Pick<Slot, "startMinutes">, locale: Locale): string {
   const hours24 = Math.floor(slot.startMinutes / MINUTES_PER_HOUR) % 24;
   const minutes = slot.startMinutes % MINUTES_PER_HOUR;
   const hours12 = hours24 % HOURS_PER_HALF_DAY || HOURS_PER_HALF_DAY;
@@ -22,8 +22,8 @@ export function formatBreakRange(
   endMinutes: number,
   locale: Locale,
 ): string {
-  const start = formatSlotTime({ id: "", startMinutes }, locale);
-  const end = formatSlotTime({ id: "", startMinutes: endMinutes }, locale);
+  const start = formatSlotTime({ startMinutes }, locale);
+  const end = formatSlotTime({ startMinutes: endMinutes }, locale);
   const [startClock, startMarker] = start.split(" ");
   const [, endMarker] = end.split(" ");
   return startMarker === endMarker

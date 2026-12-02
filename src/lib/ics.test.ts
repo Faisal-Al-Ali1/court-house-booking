@@ -6,7 +6,7 @@ const NOW = new Date("2026-11-24T08:00:00Z");
 
 function build(overrides: Partial<Parameters<typeof buildIcs>[0]> = {}): string {
   return buildIcs({
-    slotId: "2026-11-28T10:00",
+    slotId: "2026-12-08T18:00",
     summary: "Interview",
     location: "Amman",
     locale: "en",
@@ -22,8 +22,8 @@ function unfold(ics: string): string {
 test("emits a valid VEVENT with UTC times", () => {
   const ics = build();
   assert.match(ics, /BEGIN:VEVENT/);
-  assert.match(ics, /DTSTART:20261128T070000Z/);
-  assert.match(ics, /DTEND:20261128T071500Z/);
+  assert.match(ics, /DTSTART:20261208T150000Z/);
+  assert.match(ics, /DTEND:20261208T151500Z/);
 });
 
 test("escapes commas and semicolons in the location", () => {
@@ -67,16 +67,16 @@ test("uses CRLF line endings throughout", () => {
 
 test("carries a stable UID and a DTSTAMP", () => {
   const ics = build();
-  assert.match(ics, /UID:2026-11-28T10:00@/);
+  assert.match(ics, /UID:2026-12-08T18:00@/);
   assert.match(ics, /DTSTAMP:20261124T080000Z/);
 });
 
 test("evening slots convert from Amman time", () => {
-  const ics = build({ slotId: "2026-11-28T21:40" });
-  assert.match(ics, /DTSTART:20261128T184000Z/);
-  assert.match(ics, /DTEND:20261128T185500Z/);
+  const ics = build({ slotId: "2026-12-10T20:30" });
+  assert.match(ics, /DTSTART:20261210T173000Z/);
+  assert.match(ics, /DTEND:20261210T174500Z/);
 });
 
 test("an unknown slot is rejected", () => {
-  assert.throws(() => build({ slotId: "2026-11-28T10:07" }));
+  assert.throws(() => build({ slotId: "2026-12-08T18:07" }));
 });

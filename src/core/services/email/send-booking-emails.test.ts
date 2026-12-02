@@ -26,7 +26,7 @@ type Booking = Parameters<
 
 function booking(overrides: Partial<Booking> = {}): Booking {
   return {
-    slotId: "2026-11-28T11:00",
+    slotId: "2026-12-08T19:00",
     name: "Layla Haddad",
     email: APPLICANT_EMAIL,
     locale: "en",
@@ -134,7 +134,7 @@ test("missing configuration fails loudly at send time and names variables only",
 test("an unknown slot is swallowed rather than thrown", async () => {
   const { senders, sent } = harness();
   const { lines } = await captureErrors(() =>
-    senders.sendBookingConfirmation(booking({ slotId: "2026-11-28T03:00" })),
+    senders.sendBookingConfirmation(booking({ slotId: "2026-12-08T03:00" })),
   );
   assert.equal(sent.length, 0);
   assert.equal(lines.length, 1);
@@ -179,7 +179,7 @@ test("confirmation carries the facts the screen shows and the calendar file", as
   const [message] = sent;
   const addressLead = translatorFor("en")("venue.address").match(/[\p{L}\p{N}]{3,}/u)?.[0] ?? "";
   assert.ok(addressLead.length >= 3, "venue.address has no plain word to look for");
-  for (const fact of ["11:00 AM", "Saturday 28 November 2026", "15 minutes", addressLead]) {
+  for (const fact of ["7:00 PM", "Saturday 28 November 2026", "15 minutes", addressLead]) {
     assert.ok(message.html.includes(fact), `html: ${fact}`);
     assert.ok(message.text.includes(fact), `text: ${fact}`);
   }
@@ -190,7 +190,7 @@ test("confirmation carries the facts the screen shows and the calendar file", as
   const rawIcs = attachment.content.toString("utf8");
   assert.ok(rawIcs.startsWith("BEGIN:VCALENDAR\r\n"));
   const ics = rawIcs.replace(/\r\n[ \t]/g, "");
-  assert.ok(ics.includes("DTSTART:20261128T080000Z"));
+  assert.ok(ics.includes("DTSTART:20261208T160000Z"));
   assert.ok(ics.includes(addressLead));
 });
 
@@ -209,7 +209,7 @@ test("Arabic bodies isolate times, dates and numbers", async () => {
   const { senders, sent } = harness();
   await senders.sendBookingConfirmation(booking({ locale: "ar" }));
   const [message] = sent;
-  assert.ok(message.html.includes('<span dir="ltr">11:00</span>'));
+  assert.ok(message.html.includes('<span dir="ltr">7:00</span>'));
   const liveDate = translatorFor("ar")("booking.eventDate");
   const dateDigits = liveDate.match(/[0-9]+/)?.[0];
   if (dateDigits !== undefined) {
@@ -252,7 +252,7 @@ test("the interviewer is notified with the applicant's details and no attachment
   assert.equal(message.replyTo, "hello@courthouse.example");
   assert.equal(message.attachments, undefined);
   assert.ok(message.html.includes('lang="en"'));
-  assert.ok(message.subject.includes("11:00 AM"));
+  assert.ok(message.subject.includes("7:00 PM"));
   for (const detail of ["Layla Haddad", APPLICANT_EMAIL, APPLICANT_PHONE]) {
     assert.ok(message.text.includes(detail), detail);
   }
@@ -288,7 +288,7 @@ test("cancellation goes to the applicant in their locale with the freed time and
   assert.ok(ar.html.includes('lang="ar"'));
   assert.notEqual(ar.subject, en.subject);
   assert.ok(en.html.includes('lang="en"'));
-  assert.ok(en.text.includes("11:00 AM"));
+  assert.ok(en.text.includes("7:00 PM"));
   assert.equal(en.attachments, undefined);
   assert.equal(en.replyTo, "hello@courthouse.example");
   assert.equal(en.from, '"Court House+" <bookings@sender.example>');

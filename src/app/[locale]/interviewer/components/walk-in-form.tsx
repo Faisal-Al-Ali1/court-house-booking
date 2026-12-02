@@ -96,7 +96,7 @@ export function WalkInForm({ locale, freeSlots, onAdded }: WalkInFormProps) {
             options={freeSlots.map((row) => ({
               value: row.slotId,
               label: formatSlotTime(
-                { id: row.slotId, startMinutes: row.startMinutes },
+                { startMinutes: row.startMinutes },
                 locale,
               ),
             }))}

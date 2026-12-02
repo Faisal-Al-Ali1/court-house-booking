@@ -45,3 +45,11 @@ export function toCsv(bookings: Booking[]): string {
   const lines = [HEADER.join(","), ...bookings.map(row)];
   return BOM + lines.join(LINE_BREAK) + LINE_BREAK;
 }
+
+export function csvFileName(dates: readonly string[]): string {
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  return first === last
+    ? `interviews-${first}.csv`
+    : `interviews-${first}-to-${last}.csv`;
+}

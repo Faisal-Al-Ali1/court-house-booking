@@ -1,13 +1,11 @@
 import { EVENT_CONFIG } from "../core/config/event.ts";
+import { eventInstant } from "./event-time.ts";
 
 export const BOOKED_COOKIE = "booking-ref";
 
-const MS_PER_MINUTE = 60_000;
+const MINUTES_PER_DAY = 24 * 60;
 
 export function bookedCookieExpiry(): Date {
-  const [year, month, day] = EVENT_CONFIG.date.split("-").map(Number);
-  const endOfEventDayUtc =
-    Date.UTC(year, month - 1, day + 1) -
-    EVENT_CONFIG.utcOffsetMinutes * MS_PER_MINUTE;
-  return new Date(endOfEventDayUtc);
+  const lastDate = EVENT_CONFIG.dates[EVENT_CONFIG.dates.length - 1];
+  return eventInstant(lastDate, MINUTES_PER_DAY);
 }

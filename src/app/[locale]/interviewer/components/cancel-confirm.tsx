@@ -81,7 +81,7 @@ export function CancelConfirm({
             {t.rich("body", {
               name: row.applicant.name,
               time: formatSlotTime(
-                { id: row.slotId, startMinutes: row.startMinutes },
+                { startMinutes: row.startMinutes },
                 locale,
               ),
               who: (chunks) => <bdi className="font-semibold">{chunks}</bdi>,

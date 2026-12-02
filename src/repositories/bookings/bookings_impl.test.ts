@@ -131,7 +131,7 @@ test("cancelling a slot with no active booking is a failure", async () => {
 });
 
 test("an unknown slot id is rejected and nothing is written", async () => {
-  const result = await repo.create({ ...booking(0, "a@example.com"), slotId: "2026-11-28T14:00" });
+  const result = await repo.create({ ...booking(0, "a@example.com"), slotId: "2026-12-08T21:00" });
   assert.equal(result.type, "failure");
   assert.equal(dataOf(await repo.listAll()).length, 0);
 });
@@ -156,13 +156,13 @@ test("20 simultaneous bookings of one slot yield exactly one winner", async () =
   assert.equal(dataOf(await repo.listActive()).length, 1);
 });
 
-test("20 simultaneous bookings by one email across slots yield exactly one booking", async () => {
+test("simultaneous bookings by one email across every slot yield exactly one booking", async () => {
   const results = await Promise.all(
-    Array.from({ length: 20 }, (_, i) => repo.create(booking(i, "one@example.com"))),
+    Array.from({ length: SLOTS.length }, (_, i) => repo.create(booking(i, "one@example.com"))),
   );
   const claims = results.map(dataOf);
   assert.equal(claims.filter((c) => c === "created").length, 1);
-  assert.equal(claims.filter((c) => c === "already-booked").length, 19);
+  assert.equal(claims.filter((c) => c === "already-booked").length, SLOTS.length - 1);
   assert.equal(dataOf(await repo.listActive()).length, 1);
 });
 

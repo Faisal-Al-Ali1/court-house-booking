@@ -5,8 +5,8 @@ import { isPlaceholderContent } from "./placeholder-content.ts";
 
 test("the download href encodes the slot and uses the shared parameter name", () => {
   assert.equal(
-    icsHref("ar", "2026-11-28T10:00"),
-    `/ar/api/ics?${ICS_SLOT_PARAM}=2026-11-28T10%3A00`,
+    icsHref("ar", "2026-12-08T18:00"),
+    `/ar/api/ics?${ICS_SLOT_PARAM}=2026-12-08T18%3A00`,
   );
 });
 

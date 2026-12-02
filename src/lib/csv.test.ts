@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toCsv } from "./csv.ts";
+import { csvFileName, toCsv } from "./csv.ts";
 import type { Booking } from "../repositories/bookings/types.ts";
 
 const base: Booking = {
-  slotId: "2026-11-28T10:00",
+  slotId: "2026-12-08T18:00",
   name: "Layla Haddad",
   email: "layla@example.com",
   phone: "+962791234567",
@@ -39,7 +39,7 @@ test("writes the eight columns in order", () => {
   );
   assert.equal(
     row,
-    "2026-11-28 10:00,Layla Haddad,layla@example.com,\"=\"\"+962791234567\"\"\",en,2026-11-25T08:30:00.000Z,booked,",
+    "2026-12-08 18:00,Layla Haddad,layla@example.com,\"=\"\"+962791234567\"\"\",en,2026-11-25T08:30:00.000Z,booked,",
   );
 });
 
@@ -74,7 +74,7 @@ test("defuses a phone field that is not shaped like a phone number", () => {
 test("records who arrived and who did not", () => {
   const csv = toCsv([
     { ...base, attendance: "arrived" },
-    { ...base, slotId: "2026-11-28T10:20", attendance: "no-show" },
+    { ...base, slotId: "2026-12-08T18:30", attendance: "no-show" },
   ]);
   const [, first, second] = csv.replace("\uFEFF", "").trim().split("\r\n");
   assert.ok(first.endsWith(",booked,arrived"), first);
@@ -85,4 +85,9 @@ test("an unrecorded attendance leaves the cell empty, not the word null", () => 
   const csv = toCsv([base]);
   assert.ok(csv.trim().endsWith(",booked,"));
   assert.equal(csv.includes("null"), false);
+});
+
+test("the export file is named for the first and last date", () => {
+  assert.equal(csvFileName(["2026-12-08", "2026-12-09", "2026-12-10"]), "interviews-2026-12-08-to-2026-12-10.csv");
+  assert.equal(csvFileName(["2026-12-08"]), "interviews-2026-12-08.csv");
 });

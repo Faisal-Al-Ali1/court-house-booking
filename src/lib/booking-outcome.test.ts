@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { claimOutcomeToState, failureCodeToState } from "./booking-outcome.ts";
 
 const t = (key: string) => `T:${key}`;
-const SLOT = "2026-11-28T10:00";
+const SLOT = "2026-12-08T18:00";
 
 test("created is a success carrying the slot", () => {
   assert.deepEqual(claimOutcomeToState("created", SLOT, t), { status: "success", slotId: SLOT });

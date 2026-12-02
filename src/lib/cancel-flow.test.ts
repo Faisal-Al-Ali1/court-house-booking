@@ -4,7 +4,7 @@ import { runCancel, type CancelDeps } from "./cancel-flow.ts";
 import type { Booking } from "../repositories/bookings/types.ts";
 import { BOOKING_ERROR_CODES } from "../repositories/bookings/types.ts";
 
-const SLOT = "2026-11-28T10:00";
+const SLOT = "2026-12-08T18:00";
 
 const BOOKING: Booking = {
   slotId: SLOT,

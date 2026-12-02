@@ -91,7 +91,7 @@ export function ScheduleTable({
                 >
                   <LtrRun>
                     {formatSlotTime(
-                      { id: row.slotId, startMinutes: row.startMinutes },
+                      { startMinutes: row.startMinutes },
                       locale,
                     )}
                   </LtrRun>
