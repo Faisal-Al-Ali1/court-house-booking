@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runWalkIn, type WalkInDeps, type WalkInInput } from "./walk-in-flow.ts";
-import { generateSlots } from "./slots.ts";
+import { generateSlots, isSlotPast } from "./slots.ts";
+import { isBookingClosed } from "./booking-window.ts";
 import type { Booking, SlotClaim } from "../repositories/bookings/types.ts";
 import type { Result } from "../core/types/results/results.ts";
 
@@ -134,4 +135,14 @@ test("the stored email is normalised the same way the public form normalises it"
   const d = deps();
   await runWalkIn(input, d);
   assert.equal(d.stored[0].email, "walk.in@example.com");
+});
+
+test("the interviewer can still add an applicant after public booking has closed", async () => {
+  const afterClosing = new Date("2026-12-07T10:00:00.000Z");
+  const d = { ...deps(), now: () => afterClosing };
+  assert.ok(isBookingClosed(afterClosing));
+  assert.equal(isSlotPast(generateSlots()[0], afterClosing), false);
+  assert.deepEqual(await runWalkIn(input, d), { status: "added" });
+  assert.equal(d.stored.length, 1);
+  assert.equal(d.notified.length, 1);
 });
