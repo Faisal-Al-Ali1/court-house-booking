@@ -16,6 +16,7 @@ import {
   FALLBACK_ERROR_KEY,
   claimOutcomeToState,
   failureCodeToState,
+  withMeetUrl,
 } from "@/lib/booking-outcome";
 import { isBookingClosed } from "@/lib/booking-window";
 import { readMeetUrl } from "@/lib/meet-url";
@@ -95,10 +96,7 @@ export async function createBooking(
   if (attempt.created) {
     sendBookingEmails(attempt.created);
   }
-  if (attempt.state.status === "success") {
-    return { ...attempt.state, meetUrl: readMeetUrl() };
-  }
-  return attempt.state;
+  return withMeetUrl(attempt.state, readMeetUrl);
 }
 
 async function attemptBooking(formData: FormData): Promise<Attempt> {

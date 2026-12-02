@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readMeetUrl } from "./meet-url.ts";
+import { meetUrlForConfirmed, readMeetUrl } from "./meet-url.ts";
 
 const MEET = "https://meet.google.com/abc-defg-hij";
 
@@ -46,4 +46,19 @@ test("a missing link logs one fixed line that carries no value", () => {
     readMeetUrl({ MEET_URL: "not-a-link-but-secret" }),
   );
   assert.deepEqual(lines, ['["meet link not configured"]']);
+});
+
+test("no confirmed slot: the reader is not called and the result is null", () => {
+  let calls = 0;
+  const read = () => {
+    calls += 1;
+    return MEET;
+  };
+  assert.equal(meetUrlForConfirmed(null, read), null);
+  assert.equal(calls, 0);
+});
+
+test("a confirmed slot returns what the reader returns", () => {
+  assert.equal(meetUrlForConfirmed("2026-12-08T18:00", () => MEET), MEET);
+  assert.equal(meetUrlForConfirmed("2026-12-08T18:00", () => null), null);
 });

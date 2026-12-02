@@ -10,3 +10,10 @@ export function readMeetUrl(
   console.error("meet link not configured");
   return null;
 }
+
+export function meetUrlForConfirmed(
+  confirmedSlotId: string | null,
+  read: () => string | null = readMeetUrl,
+): string | null {
+  return confirmedSlotId === null ? null : read();
+}

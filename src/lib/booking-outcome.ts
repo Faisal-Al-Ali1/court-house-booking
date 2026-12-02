@@ -42,3 +42,10 @@ export function claimOutcomeToState(
       return { status: "error", message: t(FALLBACK_ERROR_KEY) };
   }
 }
+
+export function withMeetUrl(
+  state: BookingActionState,
+  read: () => string | null,
+): BookingActionState {
+  return state.status === "success" ? { ...state, meetUrl: read() } : state;
+}
