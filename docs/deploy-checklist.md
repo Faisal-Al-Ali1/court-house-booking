@@ -1,8 +1,29 @@
 # Deployment checklist
 
+## Reopened for 8 to 10 December 2026 (2 December 2026)
+
+The interviews did not happen on Saturday 28 November. Court House+ moved them online, on Google Meet, over three evenings: Tuesday 8, Wednesday 9 and Thursday 10 December 2026, from 6:00 PM to 9:00 PM Amman time, eighteen slots. Booking closes on **Sunday 6 December 2026 at 9:00 AM** Amman time, and the portal is shut down on **Thursday 17 December 2026**. The sections below were written for the November event; where one no longer holds it is struck through or carries a note, and the rest still applies. The design and its reasoning are in `docs/superpowers/specs/2026-12-02-online-three-evenings-design.md`.
+
+**Nothing has been deployed with this change.** The production database still holds three test bookings made by the client for the old date. Every step here is the developer's, and none is run without the user saying so at that moment.
+
+Launch steps, in order:
+
+- [ ] **1. Push the branch** and merge or deploy it the way this project is normally released.
+- [ ] **2. Delete the three test bookings from the production database** (slot ids beginning `2026-11-28`) **before the new version goes live**, then confirm the dashboard reads 0 of 18. Delete the documents outright; do **not** cancel them from the dashboard. Cancelling emails the testers, leaves three cancelled rows in the client's export, and after this change the old slots no longer appear on the dashboard at all, so they could not be cancelled that way anyway. Left in place they silently block those three email addresses from booking, because the one-active-booking-per-email index still covers them.
+- [ ] **3. Create the Meet link** from the Court House+ Google account, because on a personal Google account only the meeting's creator can admit people who ask to join, and the interviewer will be signed in to that account. Use "Create a meeting for later" so one link serves all three evenings, and leave the meeting's access on "Trusted", not "Open", so each applicant has to be admitted and cannot walk in on the interview before theirs. The client has said they will hand the developer the Court House+ Google account for this; **that has not happened yet**. It is their account, and a sign-in from a new device is likely to alert them, so tell them first. The link is one link for every applicant, which the client is not fully settled on (see `docs/client-copy-needed.md`).
+- [ ] **4. Set `MEET_URL`** in Vercel for Production (and Preview, if previews are used), then **redeploy**. The link must be settled before the address is shared: the portal has no way to send a later "here is your link" email, so applicants who book while it is unset are left with a sentence saying the link will come by email, and someone at Court House+ would have to send it by hand from the export. Changing it after people have booked follows on screen and in the calendar download after a redeploy, but **does not reach emails already sent**.
+- [ ] **5. On a real phone, book once in Arabic and once in English.** Check the day and time on the screen, in the email in a real inbox and in the calendar entry (the event must be on the right evening at the right Amman time, not shifted), and that the link opens the right meeting and that the request to join reaches the host. Try the Meet behaviour once as well: admit one applicant at a time, and rejoin the same link if a call is cut. Google's help lists a 60-minute cap on free personal accounts for calls with three or more people and none that matters for one-to-one calls, so this is a check, not a known problem. Cancel both bookings from the dashboard afterwards.
+- [ ] **6. Confirm the link is not public.** From a browser with no booking, view the page source of the booking page, in both languages, and confirm it does not contain the Meet link. It appears only to someone who has just booked, or whose signed cookie names a live booking.
+- [ ] **7. After 9:00 AM on Sunday 6 December:** the public page shows "Booking is closed", and the dashboard still accepts a manual add. The interviewer can add and cancel bookings after closing on purpose.
+- [ ] **8. On 17 December 2026:** both exports to Court House+, then the shutdown in section 9.
+
+`npm run launch-check` is green and **cannot see `MEET_URL`**: the gate reads the message files and the link is deliberately not in them (it would be sent to every visitor's browser). Steps 4 to 6 are the only check on the link.
+
+Superseded by this section, kept below as history: the November event date, the venue and map-link items, the thirty-slot counts, and the 5 December deletion date.
+
 Everything here is something the code cannot do for you. Nothing was deployed or sent from the build machine; every item that needs the live instance, real credentials, a real inbox or a real phone is written down here to be done by hand.
 
-The event is **Saturday 28 November 2026**. Jordan's working week is Sunday to Thursday, so Friday is the weekend: the client can be reached **Wednesday 25 and Thursday 26 November only** before the event. Work backwards from that.
+~~The event is **Saturday 28 November 2026**.~~ **Superseded: see the section above.** Jordan's working week is Sunday to Thursday, so Friday is the weekend: the client can be reached **Wednesday 25 and Thursday 26 November only** before the event. Work backwards from that.
 
 ## 1. Run the launch check
 
@@ -30,6 +51,7 @@ Set all of these in Vercel for **Production**.
 | `MAIL_FROM` | yes, for email | An address on the verified Resend domain. |
 | `MAIL_REPLY_TO` | yes, for email | Where applicants' replies go. Comes from the client. |
 | `INTERVIEWER_EMAIL` | yes, for email | Where the new-booking notification goes. |
+| `MEET_URL` | yes, for the Meet link | The shared Google Meet link, an `http(s)` URL; anything else counts as missing. Read only on the server, because the message files are sent to every visitor's browser. **Changing it needs a redeploy, and does not reach emails already sent.** Missing, the screen and the email say the link will be sent by email and the server logs `meet link not configured`. |
 | `INTERVIEWER_LOCALE` | optional | `ar` or `en`. Defaults to `ar`. See 2.4. |
 
 **None of these is needed at build time.** Every read happens lazily, inside a request. A build with all of them unset must succeed; verify with `npm run build` in a clean shell. If a build starts demanding one, a module-load read has crept in (see `CLAUDE.md`).
@@ -260,7 +282,7 @@ Use an actual phone (iOS and Android if you can), on mobile data, in **Arabic an
 
 - [ ] Open the public link. Arabic is the default and reads right to left; the language switch works.
 - [ ] Fill in the details, continue, pick a slot, submit.
-- [ ] The confirmation screen shows the right time, date and venue.
+- [ ] The confirmation screen shows the right day, time and the Google Meet link (~~venue~~: the venue was the November event).
 - [ ] **Download the calendar file and open it in a real calendar app.** On **iOS Safari** it must still offer "Add to Calendar" even though the response is `Content-Disposition: attachment`. If Safari only downloads a file, that is a defect: report it. Check the event time is right in Amman time, not shifted.
 - [ ] The confirmation email arrives, in the right language and direction, with the calendar attached, and Reply-To is the client's address. Check spam.
 - [ ] Reload: the confirmation still shows (that is the cookie, which needs `SESSION_SECRET`).
@@ -287,7 +309,7 @@ Two checks were done statically when the translation landed, and neither replace
 - The trailing `+` in `Court House+` is the one character that would flip to the wrong side of the brand name in right-to-left text. `splitLtrRuns` ends a run on `[\p{Script=Latin}0-9%+]`, so the `+` is carried inside the isolated run rather than left outside it. This is why the brand survives inside Arabic prose without a tag.
 
 - [x] `npm run launch-check` is green and `npm test` is green.
-- [ ] **Confirm the map link actually renders and points at the right place.** It is deliberately hidden while `venue.mapUrl` is a placeholder, so before the real value arrives its absence is expected and silent. After it lands, open the confirmation screen and the confirmation email and tap the link. It must open the right building. A `maps.app.goo.gl` short link is the safest form.
+- [ ] ~~**Confirm the map link actually renders and points at the right place.**~~ **Retired 2 December 2026: the venue and the map link no longer exist; the equivalent check is steps 5 and 6 of the section at the top, for the Meet link.** The original text: It is deliberately hidden while `venue.mapUrl` is a placeholder, so before the real value arrives its absence is expected and silent. After it lands, open the confirmation screen and the confirmation email and tap the link. It must open the right building. A `maps.app.goo.gl` short link is the safest form.
 - [ ] Read the Arabic pages once on a phone for sentences that read wrongly around numbers and times. Every Latin or numeric run is isolated automatically in the emails and in some of the on-screen strings, but not in all of them, and only a human can tell whether the sentence reads right either way.
 - [ ] **Re-run all three audits unconditionally once the real Arabic has landed.** `scripts/check-ltr-runs.js`, `scripts/audit-contrast.js` and `scripts/check-overflow.js` are snippets to evaluate in the browser console of each page (foreground the tab and wait for the page to finish loading first), at 360, 768 and 1440 in both locales. This is the first moment the unisolated-run walk means anything: it has only ever run against placeholders and Arabic filler, which contain no Latin. Real translation introduces exactly the thing it looks for: "Court House+", "CSV" or a number left bare in plain message text. A hit is a string whose render site does not isolate its Latin, so the fix is in the code: wrap that site in `<RichText>`, or add the tag to **both** `ar.json` and `en.json` yourself. Do not ask the translator to add a tag — `launch-check` rejects an Arabic string whose tags differ from the English.
 - [ ] **Look at the Arabic emails by hand.** The audits only walk `html[lang="ar"] main`, so the Arabic HTML emails (confirmation, cancellation, and the interviewer notification if `INTERVIEWER_LOCALE=ar`) are outside every automated check. Open each in a real mail client and check times, the phone number and the brand sit correctly in the right-to-left text.
@@ -318,9 +340,9 @@ there is no self-service lookup if they lose it. That is a decision for Court Ho
 
 ## 9. Shutdown
 
-The portal holds applicants' names, emails and phone numbers for a four-day event and must not outlive it.
+The portal holds applicants' names, emails and phone numbers for a short event (three evenings, 8 to 10 December 2026) and must not outlive it.
 
-- [ ] After Saturday, **export the data twice**: the CSV from the portal and a database export from Atlas. Hand both to Court House+ and confirm they can open them.
-- [x] ~~Agree a deletion date in writing with Court House+ before launch.~~ **Agreed 26 November 2026. Deletion date: Saturday 5 December 2026**, one week after the interviews. This is shorter than the fortnight originally suggested, so **confirm both exports have been received before that date rather than after it.** The date is printed to every applicant in `booking.fields.privacyNotice` in both languages, which makes it a promise rather than a plan.
-- [ ] On that date, **delete the Atlas cluster** and **delete the Vercel project**, so no copy of the data remains in either service. Revoke the Resend API key, and remove the sending domain if it was created only for this.
+- [ ] After the last interview on Thursday 10 December, and before 17 December, **export the data twice**: the CSV from the portal and a database export from Atlas. Hand both to Court House+ and confirm they can open them.
+- [x] ~~Agree a deletion date in writing with Court House+ before launch.~~ ~~**Agreed 26 November 2026. Deletion date: Saturday 5 December 2026**~~, one week after the interviews. **Superseded 2 December 2026: the interviews moved to 8 to 10 December and the deletion date is now Thursday 17 December 2026**, again one week after the last interview. The client gave the date on 2 December; **ask them to confirm it before launch**, because it is printed to every applicant in `booking.fields.privacyNotice` in both languages (updated in this change), which makes it a promise rather than a plan. The 5 December wording that follows is the November record. This is shorter than the fortnight originally suggested, so **confirm both exports have been received before that date rather than after it.** The date is printed to every applicant in `booking.fields.privacyNotice` in both languages, which makes it a promise rather than a plan.
+- [ ] On 17 December 2026 (the earlier 5 December is superseded), **delete the Atlas cluster** and **delete the Vercel project**, so no copy of the data remains in either service. Revoke the Resend API key, and remove the sending domain if it was created only for this.
 - [ ] Discard `INTERVIEWER_PASSWORD` and `SESSION_SECRET`.

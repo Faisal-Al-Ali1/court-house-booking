@@ -1,5 +1,32 @@
 # Copy needed from Court House+
 
+**Update, 2 December 2026: the interviews moved online, over three evenings, and some of the Arabic has not been read by Court House+.** The November Arabic was read and approved on 26 November 2026. The strings listed below were added or reworded by the developer for the move online, **in Arabic and English, and have not been read by anyone at Court House+.** They need the same reading before launch. Everything not listed here keeps its November approval.
+
+What changed for the applicant: eighteen online slots over Tuesday 8, Wednesday 9 and Thursday 10 December 2026, from 6:00 PM to 9:00 PM Amman time; a Google Meet link instead of a venue; booking closes on Sunday 6 December 2026 at 9:00 AM; the details are deleted on 17 December 2026. The venue, the map link and the morning, evening and break labels are gone, and their rows in the tables below are struck through.
+
+**Added in this change** (new keys, all in the new section "Added 2 December 2026" at the end of the tables):
+
+- `booking.dates.2026-12-08`, `booking.dates.2026-12-09`, `booking.dates.2026-12-10`
+- `booking.eventRange`, `booking.closesNotice`, `booking.timeZoneNote`
+- `booking.closed.title`, `booking.closed.body`, `booking.errors.bookingClosed`
+- `confirmation.whereLabel`, `confirmation.where`, `confirmation.joinMeet`, `confirmation.meetPending`, `confirmation.calendarLocation`, `confirmation.calendarJoin`
+
+**Reworded in this change** (the row in the tables below shows the new English):
+
+- `booking.intro`, `booking.fields.privacyNotice` (now names 17 December 2026), `booking.fullyBooked.body`, `booking.confirmed.note`
+- `email.confirmation.intro`, `email.notification.subject`
+- `interviewer.noneUpcoming`, `interviewer.walkIn.open`, `interviewer.walkIn.title`, and the dashboard attendance wording: `interviewer.attendance.arrived`, `interviewer.attendance.markArrived`, `interviewer.stats.arrived` (the English changed from "Arrived" to "Attended")
+
+**Removed:** the whole `venue` object, `booking.eventDate`, `booking.grid.morning`, `booking.grid.evening`, `booking.grid.break`, `confirmation.venueLabel`, `confirmation.openMap`.
+
+**Open items for Court House+, none of which blocks the build:**
+
+1. **The Google Meet link itself.** The client will hand the developer the Court House+ Google account so the developer can create it; **that has not happened yet.** It has to be created from the account the interviewer will use during the interviews, because only the creator of a meeting on a personal Google account can admit people who ask to join. See the launch steps in `docs/deploy-checklist.md`.
+2. **Whether one shared link stays.** If they want a link per applicant, that is a separate piece of work and should be decided before launch, not after applicants hold the shared one.
+3. **Confirmation of the 9:00 AM closing hour and the 17 December deletion date**, since both are printed to applicants.
+
+The rest of this document is the November record.
+
 **Status, 25 November 2026: the copy has landed and `npm run launch-check` is green, 7 of 7.** Court House+ supplied the venue address, declined to write a data-protection notice, and asked the developer to translate the Arabic rather than supply it. The rest of this document is kept as the record of what was asked for and what each string is for, which is what a reviewer needs.
 
 ## What still needs a human
@@ -11,8 +38,8 @@
    rendered email, so the confirmation and cancellation messages should still be looked at once as they arrive
    in a real inbox, with the logo, the right-to-left layout and the calendar attachment in place.
 2. **The data-protection notice is a promise Court House+ has to honour.** It now reads that the details are
-   used only for the interview, seen only by the interview team, and **deleted on 5 December 2026**.
-3. ~~**The deletion date is unagreed.**~~ **Agreed 26 November 2026: 5 December 2026**, one week after the
+   used only for the interview, seen only by the interview team, and ~~**deleted on 5 December 2026**~~ **deleted on 17 December 2026** (changed 2 December 2026; the new wording has not been read by Court House+).
+3. ~~**The deletion date is unagreed.**~~ ~~**Agreed 26 November 2026: 5 December 2026**~~ (**superseded 2 December 2026 by 17 December 2026, awaiting the client's confirmation**), one week after the
    interviews, chosen to leave room to chase anything missing. It is written into the privacy notice in both
    languages and into the shutdown step of `docs/deploy-checklist.md`. **Someone has to actually do it on the
    day** — the sentence shown to applicants is now a commitment, not an intention.
@@ -55,13 +82,15 @@ English sketch for approval:
 
 The notice is shown directly under the consent checkbox from the message key `booking.fields.privacyNotice`, which holds a placeholder today. When the approved wording arrives it is a message-file edit in `ar.json` and `en.json` and nothing more. (The checkbox sentence, `booking.fields.consent`, can stay as it is.)
 
-## Venue (received 25 November 2026)
+## ~~Venue~~ (received 25 November 2026; removed 2 December 2026)
+
+**The portal no longer has a venue: the interviews are online. The whole `venue` object left both message files on 2 December 2026, and the rows below are history.**
 
 | Key | English now | Where it appears |
 |---|---|---|
-| `venue.name` | Court House+ | Confirmation screen, both emails to the applicant, and the calendar file |
-| `venue.address` | King Hussein Business Park, Building 0, Amman (received) | Confirmation screen, both emails to the applicant, and the calendar file |
-| `venue.mapUrl` | `https://maps.app.goo.gl/PNArbbvxCSwE6quZ7` (received) | Confirmation screen, both emails to the applicant, and the calendar file |
+| ~~`venue.name`~~ | Court House+ | Confirmation screen, both emails to the applicant, and the calendar file |
+| ~~`venue.address`~~ | King Hussein Business Park, Building 0, Amman (received) | Confirmation screen, both emails to the applicant, and the calendar file |
+| ~~`venue.mapUrl`~~ | `https://maps.app.goo.gl/PNArbbvxCSwE6quZ7` (received) | Confirmation screen, both emails to the applicant, and the calendar file |
 
 Each of these is needed in Arabic (`messages/ar.json`) and in English (`messages/en.json`).
 
@@ -85,8 +114,8 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 
 | # | Key | English text |
 |---|---|---|
-| 2 | `booking.intro` | Choose a 15-minute interview slot on Saturday 28 November 2026. |
-| 3 | `booking.eventDate` | Saturday 28 November 2026 |
+| 2 | `booking.intro` | **Reworded 2 December 2026, not read by Court House+:** Choose a 15-minute online interview slot between Tuesday 8 and Thursday 10 December 2026. |
+| 3 | ~~`booking.eventDate`~~ | ~~Saturday 28 November 2026~~ **Removed 2 December 2026**, replaced by `booking.eventRange` |
 | 4 | `booking.stepOf` **[TAGS]** | `Step <n>{current}</n> of <n>{total}</n>` |
 | 5 | `booking.stepDetails` | Your details |
 | 6 | `booking.stepSlot` | Choose a time |
@@ -100,7 +129,7 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 9 | `booking.fields.email` | Email address |
 | 10 | `booking.fields.phone` | Phone number |
 | 11 | `booking.fields.consent` | I agree that Court House+ may use these details to arrange and run my interview, as set out in the data-protection notice. |
-| - | `booking.fields.privacyNotice` | The data-protection notice (see the required section above); shown under the consent checkbox |
+| - | `booking.fields.privacyNotice` | The data-protection notice (see the required section above); shown under the consent checkbox. **Reworded 2 December 2026, not read by Court House+:** it now ends "They are deleted on 17 December 2026." |
 | 12 | `booking.fields.continue` | Choose a time |
 
 ### Step 2, the time-slot picker
@@ -108,9 +137,9 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | # | Key | English text |
 |---|---|---|
 | 13 | `booking.grid.legend` | Interview times |
-| 14 | `booking.grid.morning` | Morning |
-| 15 | `booking.grid.evening` | Evening |
-| 16 | `booking.grid.break` | Break |
+| 14 | ~~`booking.grid.morning`~~ | ~~Morning~~ **Removed 2 December 2026** |
+| 15 | ~~`booking.grid.evening`~~ | ~~Evening~~ **Removed 2 December 2026** |
+| 16 | ~~`booking.grid.break`~~ | ~~Break~~ **Removed 2 December 2026** |
 | 17 | `booking.grid.available` **[TAGS]** | `<n>{count}</n> of <n>{total}</n> times available` |
 | 18 | `booking.grid.taken` | Taken |
 | 19 | `booking.grid.past` | Passed |
@@ -127,14 +156,14 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 |---|---|---|
 | 26 | `booking.confirmed.title` | You are booked |
 | 27 | `booking.confirmed.body` **[TAGS]** | `Your interview starts at <n>{time}</n>.` |
-| 28 | `booking.confirmed.note` | Please arrive a few minutes early. |
+| 28 | `booking.confirmed.note` | **Reworded 2 December 2026, not read by Court House+:** Please join a few minutes early. |
 
 ### Page shown when every slot is taken
 
 | # | Key | English text |
 |---|---|---|
 | 29 | `booking.fullyBooked.title` | All interview slots are taken |
-| 30 | `booking.fullyBooked.body` | Every time on Saturday 28 November 2026 has been booked or has passed. If you still need an interview, please contact Court House+. |
+| 30 | `booking.fullyBooked.body` | **Reworded 2 December 2026, not read by Court House+:** `Every time between Tuesday <n>8</n> and Thursday <n>10</n> December <n>2026</n> has been booked or has passed. If you still need an interview, please email <mail>{email}</mail>.` (The `<mail>` tag and the email wording are from 26 November; the dates are new.) |
 
 ### Inline error message on the booking form
 
@@ -160,8 +189,8 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 43 | `confirmation.dateLabel` | Date |
 | 44 | `confirmation.durationLabel` | Duration |
 | 45 | `confirmation.duration` **[TAGS]** | `<n>{minutes}</n> minutes` |
-| 46 | `confirmation.venueLabel` | Venue |
-| 47 | `confirmation.openMap` | Open in maps |
+| 46 | ~~`confirmation.venueLabel`~~ | ~~Venue~~ **Removed 2 December 2026**, replaced by `confirmation.whereLabel` |
+| 47 | ~~`confirmation.openMap`~~ | ~~Open in maps~~ **Removed 2 December 2026**, replaced by `confirmation.joinMeet` |
 | 48 | `confirmation.addToCalendar` | Add to calendar |
 | 49 | `confirmation.calendarHint` | Downloads a calendar file you can open on your phone or computer. |
 | 50 | `confirmation.timeLabel` | Time |
@@ -180,14 +209,14 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 53 | `email.confirmation.subject` | Your Court House+ interview is booked |
 | 54 | `email.confirmation.heading` | You are booked |
 | 55 | `email.confirmation.greeting` | Hello {name}, |
-| 56 | `email.confirmation.intro` | Your interview with Court House+ is confirmed. These are the details. |
+| 56 | `email.confirmation.intro` | **Reworded 2 December 2026, not read by Court House+:** Your online interview with Court House+ is confirmed. These are the details. |
 | 57 | `email.confirmation.calendar` | A calendar file is attached so you can add the interview to your calendar. |
 
 ### Email sent to the interviewer for each new booking
 
 | # | Key | English text |
 |---|---|---|
-| 58 | `email.notification.subject` | New interview booking at {time} |
+| 58 | `email.notification.subject` | **Reworded 2 December 2026, not read by Court House+:** New interview booking: {date}, {time} |
 | 59 | `email.notification.heading` | New interview booking |
 | 60 | `email.notification.intro` | An applicant has booked an interview slot. |
 | 61 | `email.notification.nameLabel` | Name |
@@ -224,7 +253,7 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 77 | `interviewer.title` | Interview schedule |
 | 78 | `interviewer.booked` **[TAGS]** | `<n>{booked}</n> of <n>{total}</n> booked` |
 | 79 | `interviewer.nextUp` | Up next |
-| 80 | `interviewer.noneUpcoming` | No more interviews booked today. |
+| 80 | `interviewer.noneUpcoming` | **Reworded 2 December 2026, not read by Court House+:** No more interviews booked. |
 | 81 | `interviewer.openSlot` | Open |
 | 82 | `interviewer.export` | Download CSV |
 | 83 | `interviewer.loadFailed` | We could not load the schedule. Please refresh the page. |
@@ -247,6 +276,30 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 95 | `interviewer.cancel.notNotified` **[TAGS]** | `Slot freed, but we could not email <who>{name}</who>. Please contact them on <call>{phone}</call>.` |
 | 96 | `interviewer.cancel.dismiss` | Dismiss |
 | 97 | `interviewer.cancel.gone` **[TAGS]** | `The booking for <who>{name}</who> was already cancelled.` |
+
+## Added 2 December 2026: not read by Court House+
+
+These keys are new, written by the developer in Arabic and English for the move online. Read the Arabic against the English and correct whatever reads wrongly. The date labels use the Levantine month names already approved in November. Strings with a number carry the tags described above.
+
+| Key | English text |
+|---|---|
+| `booking.dates.2026-12-08` | Tuesday 8 December 2026 |
+| `booking.dates.2026-12-09` | Wednesday 9 December 2026 |
+| `booking.dates.2026-12-10` | Thursday 10 December 2026 |
+| `booking.eventRange` | Tuesday 8 to Thursday 10 December 2026 |
+| `booking.closesNotice` | Booking closes on Sunday 6 December 2026 at 9:00 AM. |
+| `booking.timeZoneNote` | All times are Amman time (GMT+3). |
+| `booking.closed.title` | Booking is closed |
+| `booking.closed.body` | `Booking closed on Sunday <n>6</n> December <n>2026</n>. If you still need an interview, please email <mail>{email}</mail>.` |
+| `booking.errors.bookingClosed` | Booking is closed. |
+| `confirmation.whereLabel` | Where |
+| `confirmation.where` | Online, on Google Meet |
+| `confirmation.joinMeet` | Join on Google Meet |
+| `confirmation.meetPending` | Your Google Meet link will be sent to you by email before your interview. |
+| `confirmation.calendarLocation` | Google Meet |
+| `confirmation.calendarJoin` | Join on Google Meet: {url} |
+
+Also reworded, with the new English: `interviewer.walkIn.open` and `interviewer.walkIn.title` ("Add an applicant", was "Add a walk-in"), `interviewer.attendance.arrived` ("Attended"), `interviewer.attendance.markArrived` ("Mark {name} as attended") and `interviewer.stats.arrived` ("Attended"). The stored attendance values and the CSV column values did not change.
 
 ## Arabic that is not in the messages file
 
