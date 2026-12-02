@@ -825,3 +825,5 @@ These are outside the tasks. None is run without the user saying so at that mome
 5. On a real phone, book once in Arabic and once in English: check the screen, the email in a real inbox, the calendar entry, and that the link opens the right meeting and the request to join reaches the host. Cancel both from the dashboard.
 6. After 9:00 AM on Sunday 6 December: the public page shows "Booking is closed"; the dashboard still accepts a manual add.
 7. On 17 December: both exports to Court House+, then the shutdown in `docs/deploy-checklist.md`.
+
+**Correction, 2 December 2026.** The "confirm the dashboard reads 0 of 18" check above cannot detect leftover test bookings: the dashboard counts only rows built from the current slots, so an old `2026-11-28` booking is never counted whether or not it was deleted. The order was also corrected, so that `MEET_URL` is set before the one deployment and the first public version already carries the link. The operative list is the launch steps in `docs/deploy-checklist.md`.

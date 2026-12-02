@@ -17,6 +17,13 @@ What changed for the applicant: eighteen online slots over Tuesday 8, Wednesday 
 - `email.confirmation.intro`, `email.notification.subject`
 - `interviewer.noneUpcoming`, `interviewer.walkIn.open`, `interviewer.walkIn.title`, and the dashboard attendance wording: `interviewer.attendance.arrived`, `interviewer.attendance.markArrived`, `interviewer.stats.arrived` (the English changed from "Arrived" to "Attended")
 
+**Changed again on 2 December 2026, after the branch review** (also not read by anyone at Court House+; the rows below show the current English):
+
+- `booking.closesNotice`: now ends "at 9:00 AM Amman time", so the closing time carries its time zone on step 1 too.
+- `booking.closed.alreadyBooked` (new): a line on the closed panel telling a booked applicant on another device that their Google Meet link is in the confirmation email and the calendar file.
+- `interviewer.walkIn.added`: no longer claims the email was sent, because it is sent after the response; it now asks the interviewer to send the link by hand if the email does not arrive.
+- `email.confirmation.intro`, **Arabic only**: reworded so it cannot be read as "your interview was confirmed online". The English is unchanged.
+
 **Removed:** the whole `venue` object, `booking.eventDate`, `booking.grid.morning`, `booking.grid.evening`, `booking.grid.break`, `confirmation.venueLabel`, `confirmation.openMap`.
 
 **Open items for Court House+, none of which blocks the build:**
@@ -211,7 +218,7 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 53 | `email.confirmation.subject` | Your Court House+ interview is booked |
 | 54 | `email.confirmation.heading` | You are booked |
 | 55 | `email.confirmation.greeting` | Hello {name}, |
-| 56 | `email.confirmation.intro` | **Reworded 2 December 2026, not read by Court House+:** Your online interview with Court House+ is confirmed. These are the details. |
+| 56 | `email.confirmation.intro` | **Reworded 2 December 2026, not read by Court House+:** Your online interview with Court House+ is confirmed. These are the details. (The Arabic was reworded again later the same day; the English did not change.) |
 | 57 | `email.confirmation.calendar` | A calendar file is attached so you can add the interview to your calendar. |
 
 ### Email sent to the interviewer for each new booking
@@ -281,7 +288,7 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 
 ## Added 2 December 2026: not read by Court House+
 
-These keys are new, written by the developer in Arabic and English for the move online. Read the Arabic against the English and correct whatever reads wrongly. The date labels use the Levantine month names already approved in November. Strings with a number carry the tags described above.
+These keys are new, written by the developer in Arabic and English for the move online. Read the Arabic against the English and correct whatever reads wrongly. The date labels use the Levantine month names already approved in November. Keep any tag a string has and add none, as described above. Most of these carry no tags even where they contain a number: the date labels, `booking.eventRange`, `booking.closesNotice` and `booking.timeZoneNote` have none, and neither has the reworded `booking.intro`. In this table only `booking.closed.body` carries tags (`<n>` and `<mail>`).
 
 | Key | English text |
 |---|---|
@@ -289,10 +296,11 @@ These keys are new, written by the developer in Arabic and English for the move 
 | `booking.dates.2026-12-09` | Wednesday 9 December 2026 |
 | `booking.dates.2026-12-10` | Thursday 10 December 2026 |
 | `booking.eventRange` | Tuesday 8 to Thursday 10 December 2026 |
-| `booking.closesNotice` | Booking closes on Sunday 6 December 2026 at 9:00 AM. |
+| `booking.closesNotice` | Booking closes on Sunday 6 December 2026 at 9:00 AM Amman time. (Reworded later on 2 December 2026; "Amman time" was added.) |
 | `booking.timeZoneNote` | All times are Amman time (GMT+3). |
 | `booking.closed.title` | Booking is closed |
 | `booking.closed.body` | `Booking closed on Sunday <n>6</n> December <n>2026</n>. If you still need an interview, please email <mail>{email}</mail>.` |
+| `booking.closed.alreadyBooked` | Already booked? Your Google Meet link is in your confirmation email and calendar file. (Added later on 2 December 2026.) |
 | `booking.errors.bookingClosed` | Booking is closed. |
 | `confirmation.whereLabel` | Where |
 | `confirmation.where` | Online, on Google Meet |
@@ -300,13 +308,8 @@ These keys are new, written by the developer in Arabic and English for the move 
 | `confirmation.meetPending` | Your Google Meet link will be sent to you by email before your interview. |
 | `confirmation.calendarLocation` | Google Meet |
 | `confirmation.calendarJoin` | Join on Google Meet: {url} |
-| `interviewer.walkIn.open` | Add an applicant (reworded; was "Add a walk-in") |
-| `interviewer.walkIn.title` | Add an applicant (reworded; was "Add a walk-in") |
-| `interviewer.attendance.arrived` | Attended (reworded; was "Arrived") |
-| `interviewer.attendance.markArrived` | Mark {name} as attended (reworded) |
-| `interviewer.stats.arrived` | Attended (reworded; was "Arrived") |
 
-Also reworded on 2 December 2026, with the new English: `interviewer.walkIn.open` ("Add an applicant", was "Add a walk-in"), `interviewer.walkIn.title` ("Add an applicant", was "Add a walk-in"), `interviewer.attendance.arrived` ("Attended"), `interviewer.attendance.markArrived` ("Mark {name} as attended") and `interviewer.stats.arrived` ("Attended"). The stored attendance values and the CSV column values did not change.
+Also reworded on 2 December 2026, not new keys and so not in the table above, with the new English: `interviewer.walkIn.open` ("Add an applicant", was "Add a walk-in"), `interviewer.walkIn.title` ("Add an applicant", was "Add a walk-in"), `interviewer.attendance.arrived` ("Attended", was "Arrived"), `interviewer.attendance.markArrived` ("Mark {name} as attended") and `interviewer.stats.arrived` ("Attended", was "Arrived"). The stored attendance values and the CSV column values did not change. Reworded later the same day: `interviewer.walkIn.added` ("The applicant was added. A confirmation email with the Google Meet link is being sent; if it does not reach them, send them the link yourself.", was "The applicant was added and sent a confirmation email.").
 
 ## Arabic that is not in the messages file
 
@@ -316,4 +319,4 @@ The 404 page (`src/app/not-found.tsx`) has no translation provider, so its Arabi
 - الصفحة المطلوبة غير موجودة أو تم نقلها.
 - العودة إلى الصفحة الرئيسية
 
-Every Arabic string in the messages file is now in this same position: drafted by the developer, read by nobody else. The whole file deserves a careful read rather than a glance.
+~~Every Arabic string in the messages file is now in this same position: drafted by the developer, read by nobody else.~~ **Superseded 2 December 2026:** that was true on 25 November. Court House+ read and approved the November Arabic on 26 November 2026; the strings added or reworded on 2 December 2026, listed at the top of this document, have not been read by anyone at Court House+. Those deserve a careful read rather than a glance.

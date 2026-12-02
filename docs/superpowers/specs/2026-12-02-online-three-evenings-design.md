@@ -223,6 +223,8 @@ The venue name, address and map button are removed. The date row comes from the 
 5. After 9:00 AM on Sunday 6 December, confirm the public page shows the closed panel and the dashboard still accepts a manual add.
 6. On 17 December, the shutdown in `docs/deploy-checklist.md`: both exports to Court House+, then delete the cluster and the project.
 
+**Correction, 2 December 2026.** The "confirm the dashboard reads 0 of 18" check above cannot detect leftover test bookings: the dashboard counts only rows built from the current slots, so an old `2026-11-28` booking is never counted whether or not it was deleted. The order was also corrected, so that `MEET_URL` is set before the one deployment and the first public version already carries the link. The operative list is the launch steps in `docs/deploy-checklist.md`.
+
 ## Testing
 
 Following the project's rule, logic is proven with `node --test` and screens are checked in a browser.
