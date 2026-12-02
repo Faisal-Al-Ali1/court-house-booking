@@ -17,6 +17,8 @@ import {
   claimOutcomeToState,
   failureCodeToState,
 } from "@/lib/booking-outcome";
+import { isBookingClosed } from "@/lib/booking-window";
+import { createPublicBooking } from "@/lib/public-booking";
 import { requireSessionSecret, signRef } from "@/lib/signed-ref";
 import { BOOKED_COOKIE, bookedCookieExpiry } from "@/lib/booked-cookie";
 import { bookingSchema } from "../schemas/booking-schema";
@@ -131,7 +133,11 @@ async function attemptBooking(formData: FormData): Promise<Attempt> {
       cancelledAt: null,
       attendance: null,
     };
-    const result = await bookingsRepo.create(booking);
+    const result = await createPublicBooking(booking, {
+      now: () => new Date(),
+      isClosed: isBookingClosed,
+      repo: bookingsRepo,
+    });
 
     if (isFailure(result)) {
       const code = errorCodeOf(result.failure);

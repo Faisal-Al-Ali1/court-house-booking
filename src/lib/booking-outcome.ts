@@ -6,6 +6,7 @@ export const FALLBACK_ERROR_KEY = "unexpected";
 const ERROR_KEY_BY_CODE: ReadonlyMap<string, string> = new Map([
   [BOOKING_ERROR_CODES.unknownSlot, "slotInvalid"],
   [BOOKING_ERROR_CODES.slotPast, "slotPast"],
+  [BOOKING_ERROR_CODES.closed, "bookingClosed"],
   [BOOKING_ERROR_CODES.retry, FALLBACK_ERROR_KEY],
   [BOOKING_ERROR_CODES.notFound, FALLBACK_ERROR_KEY],
   [BOOKING_ERROR_CODES.database, FALLBACK_ERROR_KEY],

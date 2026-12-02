@@ -29,6 +29,7 @@ test("an unknown or missing claim falls back to the generic message", () => {
 test("each repository code resolves to its key", () => {
   assert.equal(failureCodeToState("unknown-slot", t).message, "T:slotInvalid");
   assert.equal(failureCodeToState("slot-past", t).message, "T:slotPast");
+  assert.equal(failureCodeToState("booking-closed", t).message, "T:bookingClosed");
   assert.equal(failureCodeToState("retry", t).message, "T:unexpected");
   assert.equal(failureCodeToState("not-found", t).message, "T:unexpected");
   assert.equal(failureCodeToState("database-error", t).message, "T:unexpected");

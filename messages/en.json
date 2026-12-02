@@ -52,6 +52,7 @@
       "phoneTooLong": "Phone number is too long (24 characters maximum).",
       "slotInvalid": "Please choose a valid interview slot.",
       "slotPast": "That slot is no longer available. Please choose another.",
+      "bookingClosed": "Booking is closed.",
       "consentRequired": "Please confirm that your details are correct to continue.",
       "detailsIncomplete": "Please correct the highlighted details before choosing a time.",
       "slotTaken": "Sorry, that slot has just been taken. Please choose another.",

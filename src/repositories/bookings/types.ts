@@ -18,6 +18,7 @@ export type SlotClaim = "created" | "slot-taken" | "already-booked" | "idempoten
 export const BOOKING_ERROR_CODES = Object.freeze({
   unknownSlot: "unknown-slot",
   slotPast: "slot-past",
+  closed: "booking-closed",
   retry: "retry",
   notFound: "not-found",
   database: "database-error",
