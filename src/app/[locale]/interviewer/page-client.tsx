@@ -6,15 +6,15 @@ import Image from "next/image";
 import { getLangDir } from "rtl-detect";
 import { Link, useRouter } from "@/core/i18n/navigation";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
+import { SlotTime } from "@/core/new-components/common/slot-time";
 import { StatCard } from "@/core/new-components/common/stat-card";
 import { routing } from "@/core/i18n/routing";
-import { formatSlotTime } from "@/lib/format-time";
 import { setAttendance } from "./actions/set-attendance";
 import { signOut } from "./actions/sign-out";
 import { CancelConfirm, ScheduleTable, WalkInForm } from "./components";
 import { dialHref } from "./utils/dial-href";
 import type { Attendance } from "@/repositories/bookings";
-import type { CancelNotice } from "./types/cancel-notice";
+import type { DashboardNotice } from "./types/dashboard-notice";
 import type { PageClientProps } from "./types/page-client-props";
 import type { ScheduleRow } from "./types/schedule-row";
 
@@ -29,9 +29,10 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
   const t = useTranslations("interviewer");
   const common = useTranslations("common");
   const booking = useTranslations("booking");
+  const dates = useTranslations("booking.dates");
   const router = useRouter();
   const [target, setTarget] = useState<ScheduleRow | null>(null);
-  const [notice, setNotice] = useState<CancelNotice | null>(null);
+  const [notice, setNotice] = useState<DashboardNotice | null>(null);
   const [pendingSlotId, setPendingSlotId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [, startAttendance] = useTransition();
@@ -58,12 +59,18 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
   const bookedCount = rows.filter((row) => row.applicant !== null).length;
   const next = rows.find((row) => row.slotId === nextSlotId);
   const freeSlots = rows.filter((row) => row.applicant === null && !row.past);
+  const addableSlots = rows.filter(
+    (row) => row.applicant === null && !row.started,
+  );
   const arrivedCount = rows.filter((row) => row.attendance === "arrived").length;
   const noShowCount = rows.filter((row) => row.attendance === "no-show").length;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
-      <div data-rise="1" className="flex items-center justify-between gap-4">
+      <div
+        data-rise="1"
+        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      >
         <div className="flex min-w-0 items-center gap-3">
           <Image
             src="/logo-lockup.webp"
@@ -73,16 +80,18 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
             priority
             className="hidden h-8 w-auto sm:block"
           />
-          <h1 className="truncate text-2xl font-bold">{t("title")}</h1>
+          <h1 className="min-w-0 text-2xl font-bold wrap-anywhere">
+            {t("title")}
+          </h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
           {otherLocale ? (
             <Link
               href="/interviewer"
               locale={otherLocale}
               lang={otherLocale}
               dir={getLangDir(otherLocale)}
-              className="inline-flex min-h-12 items-center text-base font-semibold text-accent underline underline-offset-4"
+              className="inline-flex min-h-12 items-center whitespace-nowrap text-base font-semibold text-accent underline underline-offset-4"
             >
               {common("otherLanguage")}
             </Link>
@@ -90,7 +99,7 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
           <form action={signOut.bind(null, locale)}>
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center rounded-md border border-rule-strong bg-ground px-4 text-base font-semibold text-ink"
+              className="inline-flex min-h-12 items-center whitespace-nowrap rounded-md border border-rule-strong bg-ground px-4 text-base font-semibold text-ink"
             >
               {t("signOut")}
             </button>
@@ -137,16 +146,20 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
           className="sticky top-2 z-10 mt-4 flex items-start justify-between gap-3 rounded-lg border border-accent bg-ground-raised p-4"
         >
           <p className="font-semibold">
-            {t.rich(NOTICE_KEYS[notice.kind], {
-              name: notice.name,
-              phone: notice.phone,
-              who: (chunks) => <bdi>{chunks}</bdi>,
-              call: (chunks) => (
-                <a href={dialHref(notice.phone)} className="underline underline-offset-4">
-                  <LtrRun>{chunks}</LtrRun>
-                </a>
-              ),
-            })}
+            {notice.kind === "added" ? (
+              <RichText>{t("walkIn.added")}</RichText>
+            ) : (
+              t.rich(NOTICE_KEYS[notice.kind], {
+                name: notice.name,
+                phone: notice.phone,
+                who: (chunks) => <bdi>{chunks}</bdi>,
+                call: (chunks) => (
+                  <a href={dialHref(notice.phone)} className="underline underline-offset-4">
+                    <LtrRun>{chunks}</LtrRun>
+                  </a>
+                ),
+              })
+            )}
           </p>
           <button
             type="button"
@@ -176,18 +189,13 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
           {t("nextUp")}
         </h2>
         {next?.applicant ? (
-          <div className="mt-1 flex items-center justify-between gap-4">
+          <div className="mt-1 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="min-w-0">
               <p className="text-base font-semibold">
-                <RichText>{booking(`dates.${next.date}`)}</RichText>
+                <RichText>{dates(next.date)}</RichText>
               </p>
               <p className="text-2xl font-bold">
-                <LtrRun>
-                  {formatSlotTime(
-                    { startMinutes: next.startMinutes },
-                    locale,
-                  )}
-                </LtrRun>
+                <SlotTime slot={next} locale={locale} />
               </p>
               <p className="mt-1 text-lg font-semibold wrap-anywhere">
                 <bdi>{next.applicant.name}</bdi>
@@ -195,7 +203,7 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
             </div>
             <a
               href={dialHref(next.applicant.phone)}
-              className="inline-flex min-h-12 items-center rounded-md bg-accent px-4 text-base font-semibold text-accent-ink"
+              className="inline-flex min-h-12 shrink-0 items-center rounded-md bg-accent px-4 text-base font-semibold text-accent-ink"
             >
               <LtrRun>{next.applicant.phone}</LtrRun>
             </a>
@@ -207,8 +215,11 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
 
       <WalkInForm
         locale={locale}
-        freeSlots={freeSlots}
-        onAdded={() => router.refresh()}
+        addableSlots={addableSlots}
+        onAdded={() => {
+          setNotice({ kind: "added" });
+          router.refresh();
+        }}
       />
 
       <div className="mt-4">

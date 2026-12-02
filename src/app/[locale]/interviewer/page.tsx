@@ -56,13 +56,14 @@ export default async function InterviewerPage({
   const nowMs = new Date().getTime();
   const rows: ScheduleRow[] = generateSlots().map((slot) => {
     const booking = bySlot.get(slot.id);
-    const endsAt =
-      slotStartUtc(slot).getTime() + EVENT_CONFIG.interviewMinutes * MS_PER_MINUTE;
+    const startsAt = slotStartUtc(slot).getTime();
+    const endsAt = startsAt + EVENT_CONFIG.interviewMinutes * MS_PER_MINUTE;
     return {
       slotId: slot.id,
       date: slot.date,
       startMinutes: slot.startMinutes,
       past: endsAt <= nowMs,
+      started: startsAt <= nowMs,
       attendance: booking?.attendance ?? null,
       applicant: booking
         ? { name: booking.name, email: booking.email, phone: booking.phone }

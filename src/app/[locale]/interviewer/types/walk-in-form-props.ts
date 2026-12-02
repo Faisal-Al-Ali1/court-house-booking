@@ -3,6 +3,6 @@ import type { ScheduleRow } from "./schedule-row";
 
 export type WalkInFormProps = {
   locale: Locale;
-  freeSlots: ScheduleRow[];
+  addableSlots: ScheduleRow[];
   onAdded: () => void;
 };

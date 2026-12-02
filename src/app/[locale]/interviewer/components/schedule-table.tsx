@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
-import { formatSlotTime } from "@/lib/format-time";
+import { SlotTime } from "@/core/new-components/common/slot-time";
 import { dialHref } from "../utils/dial-href";
 import type { EventDate } from "@/core/config/event";
 import type { ScheduleRow } from "../types/schedule-row";
@@ -10,6 +10,8 @@ const MARK_BASE =
   "inline-flex min-h-10 items-center rounded-md border px-3 text-sm font-semibold disabled:opacity-60";
 const MARK_OFF = "border-rule-strong bg-ground text-ink";
 const MARK_ON = "border-accent bg-accent text-accent-ink";
+const CANCEL =
+  "inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ground px-3 text-sm font-semibold text-accent";
 
 type DayGroup = { date: EventDate; rows: ScheduleRow[] };
 
@@ -69,17 +71,12 @@ export function ScheduleTable({
               <tr key={row.slotId} aria-current={isNext ? "time" : undefined}>
                 <th
                   scope="row"
-                  className={`whitespace-nowrap rounded-s-md border-y border-s px-3 py-3 align-top text-start text-base font-semibold ${surface} ${edge}`}
+                  className={`whitespace-nowrap rounded-s-md border-y border-s px-2 py-3 align-top text-start text-base font-semibold sm:px-3 ${surface} ${edge}`}
                 >
-                  <LtrRun>
-                    {formatSlotTime(
-                      { startMinutes: row.startMinutes },
-                      locale,
-                    )}
-                  </LtrRun>
+                  <SlotTime slot={row} locale={locale} />
                 </th>
                 <td
-                  className={`w-full border-y px-3 py-3 align-top wrap-anywhere ${surface}`}
+                  className={`w-full rounded-e-md border-y border-e px-2 py-3 align-top wrap-anywhere sm:rounded-e-none sm:border-e-0 sm:px-3 ${surface}`}
                 >
                   {row.applicant ? (
                     <>
@@ -135,6 +132,14 @@ export function ScheduleTable({
                         >
                           {t("attendance.noShow")}
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => onCancel(row)}
+                          aria-label={t("cancel.label", { name: row.applicant.name })}
+                          className={`${CANCEL} ms-auto sm:hidden`}
+                        >
+                          {t("cancel.short")}
+                        </button>
                       </div>
                     </>
                   ) : (
@@ -142,14 +147,14 @@ export function ScheduleTable({
                   )}
                 </td>
                 <td
-                  className={`rounded-e-md border-y border-e px-2 py-3 align-top text-end ${surface}`}
+                  className={`hidden rounded-e-md border-y border-e px-2 py-3 align-top text-end sm:table-cell ${surface}`}
                 >
                   {row.applicant ? (
                     <button
                       type="button"
                       onClick={() => onCancel(row)}
                       aria-label={t("cancel.label", { name: row.applicant.name })}
-                      className="inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ground px-3 text-sm font-semibold text-accent"
+                      className={CANCEL}
                     >
                       {t("cancel.short")}
                     </button>

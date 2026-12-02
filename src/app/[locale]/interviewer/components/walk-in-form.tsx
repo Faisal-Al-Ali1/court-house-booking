@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { getLangDir } from "rtl-detect";
 import { Dropdown } from "@/core/new-components/common/dropdown";
@@ -15,44 +15,47 @@ const FIELD =
   "mt-2 block min-h-12 w-full rounded-md border border-rule-strong bg-ground px-3 py-2 text-base text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-accent";
 const ERROR = "mt-2 text-sm font-semibold text-accent";
 
-export function WalkInForm({ locale, freeSlots, onAdded }: WalkInFormProps) {
+export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
   const t = useTranslations("interviewer.walkIn");
   const fields = useTranslations("booking.fields");
   const errors = useTranslations("booking.errors");
   const dates = useTranslations("booking.dates");
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(addWalkIn, IDLE_STATE);
   const [slotId, setSlotId] = useState("");
+  const [state, formAction, pending] = useActionState(
+    async (previous: WalkInState, formData: FormData) => {
+      const next = await addWalkIn(previous, formData);
+      if (next.status === "added") {
+        setSlotId("");
+        setOpen(false);
+        onAdded();
+      }
+      return next;
+    },
+    IDLE_STATE,
+  );
   const base = useId();
 
   const invalid = state.status === "invalid" ? state.errors : {};
 
-  useEffect(() => {
-    if (state.status === "added") {
-      onAdded();
-    }
-  }, [state, onAdded]);
-
   const notice =
-    state.status === "added"
-      ? t("added")
-      : state.status === "slot-taken"
-        ? errors("slotTaken")
-        : state.status === "already-booked"
-          ? errors("alreadyBooked")
-          : state.status === "failed" || state.status === "signed-out"
-            ? t("failed")
-            : null;
+    state.status === "slot-taken"
+      ? errors("slotTaken")
+      : state.status === "already-booked"
+        ? errors("alreadyBooked")
+        : state.status === "failed" || state.status === "signed-out"
+          ? t("failed")
+          : null;
 
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        disabled={freeSlots.length === 0}
+        disabled={addableSlots.length === 0}
         className="mt-4 inline-flex min-h-12 items-center rounded-md border border-rule-strong bg-ground px-4 text-base font-semibold text-ink disabled:text-ink-muted"
       >
-        {freeSlots.length === 0 ? t("none") : t("open")}
+        {addableSlots.length === 0 ? t("none") : t("open")}
       </button>
     );
   }
@@ -94,7 +97,7 @@ export function WalkInForm({ locale, freeSlots, onAdded }: WalkInFormProps) {
             placeholder={t("choose")}
             invalid={Boolean(invalid.slotId)}
             describedBy={invalid.slotId ? `${base}-slot-error` : undefined}
-            options={freeSlots.map((row) => ({
+            options={addableSlots.map((row) => ({
               value: row.slotId,
               label: formatSlotTime(
                 { startMinutes: row.startMinutes },

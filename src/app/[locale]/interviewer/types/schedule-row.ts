@@ -6,6 +6,7 @@ export type ScheduleRow = {
   date: EventDate;
   startMinutes: number;
   past: boolean;
+  started: boolean;
   attendance: Attendance | null;
   applicant: { name: string; email: string; phone: string } | null;
 };
