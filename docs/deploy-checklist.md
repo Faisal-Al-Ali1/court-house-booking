@@ -66,6 +66,8 @@ Set all of these in Vercel for **Production**.
 
 ### 2.1 `INTERVIEWER_PASSWORD`: generate it, do not choose it
 
+**Changed on 2 December 2026.** Court House+ asked for a simpler password that it chose itself, in place of the generated one, and the owner accepted it knowing that nothing limits sign-in attempts. The advice in this section was given and declined; it still describes the safer practice. If that password is ever suspected of being guessed: set a new value for `INTERVIEWER_PASSWORD`, set a new `SESSION_SECRET` so that every dashboard session is signed out (this also resets applicants' on-screen confirmations; their emails still carry the link), and redeploy.
+
 Generate a long random value: a password manager's generator at 20 or more characters, or `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`. **Do not use a memorable password.**
 
 There is deliberately **no rate limit on sign-in.** On serverless an in-memory counter does not survive across instances, and a durable one would mean a new collection and a database write on every attempt. The trade was accepted because the site lives ~~four days and holds thirty records~~ about two weeks and holds eighteen slots (2 December 2026; the November figures were four days and thirty), **provided the password is high-entropy**. A weak password with no rate limit would be negligent. Password entropy is the only control; do not weaken it. Vercel's firewall rate limiting on the interviewer route is optional defence in depth.
