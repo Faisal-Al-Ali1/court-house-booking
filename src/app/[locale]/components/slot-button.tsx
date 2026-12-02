@@ -2,7 +2,13 @@ import { useTranslations } from "next-intl";
 import { LtrRun } from "@/core/new-components/common/ltr-run";
 import type { SlotButtonProps } from "../types/slot-button-props";
 
-export function SlotButton({ slot, label, selected, onSelect }: SlotButtonProps) {
+export function SlotButton({
+  slot,
+  label,
+  selected,
+  onSelect,
+  describedBy,
+}: SlotButtonProps) {
   const t = useTranslations("booking.grid");
   const unavailable = slot.taken || slot.past;
   const status = slot.taken ? t("taken") : slot.past ? t("past") : null;
@@ -20,6 +26,7 @@ export function SlotButton({ slot, label, selected, onSelect }: SlotButtonProps)
         checked={selected}
         disabled={unavailable}
         onChange={() => onSelect(slot.id)}
+        aria-describedby={describedBy}
         className="peer sr-only"
       />
       <span

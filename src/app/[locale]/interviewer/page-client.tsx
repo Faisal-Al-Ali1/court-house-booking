@@ -125,7 +125,9 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
           href={`/${locale}/interviewer/api/export`}
           className="inline-flex min-h-12 items-center rounded-md border border-rule-strong bg-ground px-4 text-base font-semibold text-ink"
         >
-          <RichText>{t("export")}</RichText>
+          <span>
+            <RichText>{t("export")}</RichText>
+          </span>
         </a>
       </div>
 

@@ -5,4 +5,5 @@ export type SlotButtonProps = {
   label: string;
   selected: boolean;
   onSelect: (slotId: string) => void;
+  describedBy?: string;
 };

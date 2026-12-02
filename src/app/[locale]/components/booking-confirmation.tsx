@@ -78,7 +78,9 @@ export function BookingConfirmation({
             rel="noopener noreferrer"
             className="inline-flex min-h-12 items-center rounded-md border border-rule-strong bg-ground px-6 py-3 text-base font-semibold text-accent underline underline-offset-4"
           >
-            <RichText>{c("joinMeet")}</RichText>
+            <span>
+              <RichText>{c("joinMeet")}</RichText>
+            </span>
           </a>
         ) : null}
       </div>

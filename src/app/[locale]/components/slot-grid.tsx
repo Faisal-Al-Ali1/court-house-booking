@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
 import { formatSlotTime } from "@/lib/format-time";
@@ -14,6 +15,7 @@ export function SlotGrid({
   onBack,
 }: SlotGridProps) {
   const t = useTranslations("booking");
+  const baseId = useId();
   const availableCount = slots.filter((slot) => !slot.taken && !slot.past).length;
   const selected = slots.find((slot) => slot.id === selectedId);
 
@@ -34,13 +36,21 @@ export function SlotGrid({
       <div className="mt-5 space-y-6">
         {eventDates().map((date) => {
           const group = slots.filter((slot) => slot.date === date);
+          const headingId = `${baseId}-${date}`;
 
           return (
             <div key={date}>
-              <h3 className="text-base font-semibold text-ink-muted">
+              <h3
+                id={headingId}
+                className="text-base font-semibold text-ink-muted"
+              >
                 <RichText>{t(`dates.${date}`)}</RichText>
               </h3>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <div
+                role="group"
+                aria-labelledby={headingId}
+                className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+              >
                 {group.map((slot) => (
                   <SlotButton
                     key={slot.id}
@@ -48,6 +58,7 @@ export function SlotGrid({
                     label={formatSlotTime(slot, locale)}
                     selected={slot.id === selectedId}
                     onSelect={onSelect}
+                    describedBy={headingId}
                   />
                 ))}
               </div>
