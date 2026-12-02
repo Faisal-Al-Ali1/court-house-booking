@@ -1,6 +1,6 @@
 # Copy needed from Court House+
 
-**Update, 2 December 2026: the interviews moved online, over three evenings, and some of the Arabic has not been read by Court House+.** The November Arabic was read and approved on 26 November 2026. The strings listed below were added or reworded by the developer for the move online, **in Arabic and English, and have not been read by anyone at Court House+.** They need the same reading before launch. Everything not listed here keeps its November approval.
+**Update, 2 December 2026: the interviews moved online, over three evenings, and some of the Arabic has not been read by Court House+.** The November Arabic was read and approved on 26 November 2026. The strings listed below were added or reworded by the developer for the move online, **in Arabic and English, and have not been read by anyone at Court House+.** They need the same reading before launch. **This does not mean everything not listed here was approved.** The tables below are the November request, not a complete list of the portal's strings, and `messages/en.json` and `messages/ar.json` are the authority for the current text. Two strings in the tables had their wording changed on 25 November 2026, the day before the 26 November approval, without the table being updated, so **whether the reviewer read the old or the new wording is not recorded**: `booking.fields.consent` and `booking.errors.consentRequired` (rows 11 and 38). Court House+ should confirm both.
 
 What changed for the applicant: eighteen online slots over Tuesday 8, Wednesday 9 and Thursday 10 December 2026, from 6:00 PM to 9:00 PM Amman time; a Google Meet link instead of a venue; booking closes on Sunday 6 December 2026 at 9:00 AM; the details are deleted on 17 December 2026. The venue, the map link and the morning, evening and break labels are gone, and their rows in the tables below are struck through.
 
@@ -94,9 +94,11 @@ The notice is shown directly under the consent checkbox from the message key `bo
 
 Each of these is needed in Arabic (`messages/ar.json`) and in English (`messages/en.json`).
 
-## Arabic strings, translated by the developer 25 November 2026 (97)
+## Arabic strings, translated by the developer 25 November 2026 (97 at the time)
 
-**All 97 are live in `messages/ar.json` and were written by the developer, not by Court House+.** What follows was the request; it is kept because it still says what each string is for and where it is seen, which is exactly what a reviewer needs. Read the Arabic against the English and correct whatever reads wrongly.
+**This table is the record of the November request, not a list of everything the portal now says.** It does not include every string in the message files (for example the dashboard's attendance and walk-in strings, the sign-out and password-toggle labels, the error page and `common.siteName`), some of which were never given rows. `messages/en.json` and `messages/ar.json` are the authority for the current text. The count of 97 below is the November count, kept as history.
+
+**In November, all 97 of these were live in `messages/ar.json` and were written by the developer, not by Court House+** (the Arabic was then read and approved on 26 November 2026, except as noted at the top). What follows was the request; it is kept because it still says what each string is for and where it is seen, which is exactly what a reviewer needs. Read the Arabic against the English and correct whatever reads wrongly.
 
 Translate the English text. Strings are grouped by where the applicant or interviewer sees them. Where a string contains `{name}`, `{time}`, `{count}` and similar in curly braces, keep them exactly as written and place them where the Arabic grammar wants them; the portal fills them in.
 
@@ -128,7 +130,7 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 8 | `booking.fields.name` | Full name |
 | 9 | `booking.fields.email` | Email address |
 | 10 | `booking.fields.phone` | Phone number |
-| 11 | `booking.fields.consent` | I agree that Court House+ may use these details to arrange and run my interview, as set out in the data-protection notice. |
+| 11 | `booking.fields.consent` | **Wording changed 25 November 2026 (commit `2d2c1f1`), the day before the 26 November approval; this row was not updated then, so which wording was read is not recorded. Court House+ to confirm.** Now: I confirm that all the details I have entered are correct. ~~I agree that Court House+ may use these details to arrange and run my interview, as set out in the data-protection notice.~~ |
 | - | `booking.fields.privacyNotice` | The data-protection notice (see the required section above); shown under the consent checkbox. **Reworded 2 December 2026, not read by Court House+:** it now ends "They are deleted on 17 December 2026." |
 | 12 | `booking.fields.continue` | Choose a time |
 
@@ -176,7 +178,7 @@ Exactly ten strings carry tags. They are marked **[TAGS]** in the tables below: 
 | 35 | `booking.errors.phoneTooLong` | Phone number is too long (24 characters maximum). |
 | 36 | `booking.errors.slotInvalid` | Please choose a valid interview slot. |
 | 37 | `booking.errors.slotPast` | That slot is no longer available. Please choose another. |
-| 38 | `booking.errors.consentRequired` | Please agree to the use of your details to continue. |
+| 38 | `booking.errors.consentRequired` | **Wording changed 25 November 2026 (commit `2d2c1f1`), the day before the 26 November approval; this row was not updated then, so which wording was read is not recorded. Court House+ to confirm.** Now: Please confirm that your details are correct to continue. ~~Please agree to the use of your details to continue.~~ |
 | 39 | `booking.errors.slotTaken` | Sorry, that slot has just been taken. Please choose another. |
 | 40 | `booking.errors.alreadyBooked` | This email address already has a booking. |
 | 41 | `booking.errors.unexpected` | Something went wrong. Please try again. |
@@ -298,8 +300,13 @@ These keys are new, written by the developer in Arabic and English for the move 
 | `confirmation.meetPending` | Your Google Meet link will be sent to you by email before your interview. |
 | `confirmation.calendarLocation` | Google Meet |
 | `confirmation.calendarJoin` | Join on Google Meet: {url} |
+| `interviewer.walkIn.open` | Add an applicant (reworded; was "Add a walk-in") |
+| `interviewer.walkIn.title` | Add an applicant (reworded; was "Add a walk-in") |
+| `interviewer.attendance.arrived` | Attended (reworded; was "Arrived") |
+| `interviewer.attendance.markArrived` | Mark {name} as attended (reworded) |
+| `interviewer.stats.arrived` | Attended (reworded; was "Arrived") |
 
-Also reworded, with the new English: `interviewer.walkIn.open` and `interviewer.walkIn.title` ("Add an applicant", was "Add a walk-in"), `interviewer.attendance.arrived` ("Attended"), `interviewer.attendance.markArrived` ("Mark {name} as attended") and `interviewer.stats.arrived` ("Attended"). The stored attendance values and the CSV column values did not change.
+Also reworded on 2 December 2026, with the new English: `interviewer.walkIn.open` ("Add an applicant", was "Add a walk-in"), `interviewer.walkIn.title` ("Add an applicant", was "Add a walk-in"), `interviewer.attendance.arrived` ("Attended"), `interviewer.attendance.markArrived` ("Mark {name} as attended") and `interviewer.stats.arrived` ("Attended"). The stored attendance values and the CSV column values did not change.
 
 ## Arabic that is not in the messages file
 
