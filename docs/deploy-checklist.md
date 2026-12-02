@@ -299,7 +299,7 @@ Use an actual phone (iOS and Android if you can), on mobile data, in **Arabic an
 
 **As the interviewer**
 
-- [ ] Open the interviewer page and sign in with the generated password. A wrong password shows the error.
+- [ ] Open the interviewer page and sign in with the interviewer password (since 2 December 2026 the one Court House+ chose; see 2.1). A wrong password shows the error.
 - [ ] See the booking, with the applicant's phone as a tap-to-call link.
 - [ ] Receive the notification email.
 - [ ] Cancel the booking. The applicant receives the cancellation email and the slot is free on the public page.
