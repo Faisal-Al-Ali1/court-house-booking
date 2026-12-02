@@ -39,7 +39,7 @@ export function renderHtml(content: EmailContent): string {
         `<p style="margin:16px 0 0"><a href="${escapeHtml(link.url)}">${isolateHtml(link.label, locale)}</a></p>`,
     )
     .join("");
-  const logo = `<p style="margin:0 0 20px;text-align:${align}"><img src="${escapeHtml(EMAIL_LOGO_URL)}" alt="${escapeHtml(SITE_NAME)}" width="200" height="54" style="border:0;max-width:200px;height:auto"></p>`;
+  const logo = `<p style="margin:0 0 20px;text-align:${align}"><img src="${escapeHtml(EMAIL_LOGO_URL)}" dir="ltr" alt="${escapeHtml(SITE_NAME)}" width="200" height="54" style="border:0;max-width:200px;height:auto"></p>`;
   return [
     "<!doctype html>",
     `<html lang="${locale}" dir="${direction}">`,

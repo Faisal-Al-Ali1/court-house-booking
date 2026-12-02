@@ -23,6 +23,12 @@ test("the logo falls back to the brand name when images are blocked", () => {
   assert.equal(SITE_NAME, "Court House+");
 });
 
+test("in Arabic the logo's fallback text keeps the plus sign after the name", () => {
+  const html = renderHtml(content);
+  const image = html.match(/<img[^>]*>/)?.[0] ?? "";
+  assert.match(image, /\sdir="ltr"/);
+});
+
 test("the plain-text email carries no image markup", () => {
   assert.equal(renderText(content).includes("<img"), false);
 });

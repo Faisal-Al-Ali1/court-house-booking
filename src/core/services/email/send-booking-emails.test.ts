@@ -221,6 +221,7 @@ test("with a link the applicant is not told it will follow", async () => {
   await senders.sendBookingConfirmation(booking());
   const pending = translatorFor("en")("confirmation.meetPending");
   assert.ok(!sent[0].text.includes(pending));
+  assert.ok(!sent[0].html.includes(pending));
 });
 
 test("an Arabic confirmation keeps the link whole and isolates the date digits", async () => {
