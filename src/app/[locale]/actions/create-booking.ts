@@ -18,6 +18,7 @@ import {
   failureCodeToState,
 } from "@/lib/booking-outcome";
 import { isBookingClosed } from "@/lib/booking-window";
+import { readMeetUrl } from "@/lib/meet-url";
 import { createPublicBooking } from "@/lib/public-booking";
 import { requireSessionSecret, signRef } from "@/lib/signed-ref";
 import { BOOKED_COOKIE, bookedCookieExpiry } from "@/lib/booked-cookie";
@@ -93,6 +94,9 @@ export async function createBooking(
   }
   if (attempt.created) {
     sendBookingEmails(attempt.created);
+  }
+  if (attempt.state.status === "success") {
+    return { ...attempt.state, meetUrl: readMeetUrl() };
   }
   return attempt.state;
 }

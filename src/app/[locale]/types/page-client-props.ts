@@ -6,4 +6,6 @@ export type PageClientProps = {
   slots: readonly SlotView[];
   confirmedSlotId: string | null;
   contactEmail: string;
+  closed: boolean;
+  meetUrl: string | null;
 };

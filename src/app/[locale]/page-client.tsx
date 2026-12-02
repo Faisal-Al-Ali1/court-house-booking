@@ -15,10 +15,12 @@ import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/core/i18n/navigation";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
 import { routing } from "@/core/i18n/routing";
+import { resolveScreen } from "@/lib/booking-screen";
 import { collectDetailsErrors } from "@/lib/details-errors";
 import { createBooking } from "./actions/create-booking";
 import {
   ApplicantForm,
+  BookingClosed,
   BookingConfirmation,
   FullyBooked,
   SlotGrid,
@@ -37,6 +39,8 @@ export function PageClient({
   slots,
   confirmedSlotId,
   contactEmail,
+  closed,
+  meetUrl,
 }: PageClientProps) {
   const t = useTranslations("booking");
   const common = useTranslations("common");
@@ -75,8 +79,15 @@ export function PageClient({
       ? active.slotId
       : confirmedSlotId;
   const bookedSlot = slots.find((slot) => slot.id === bookedId);
+  const confirmedMeetUrl =
+    active.status === "success" ? (active.meetUrl ?? null) : meetUrl;
 
   const everyUnavailable = slots.every((slot) => slot.taken || slot.past);
+  const screen = resolveScreen({
+    booked: bookedSlot !== undefined,
+    closed,
+    everyUnavailable,
+  });
   const selected = slots.find(
     (slot) => slot.id === draft.slotId && !slot.taken && !slot.past,
   );
@@ -211,18 +222,33 @@ export function PageClient({
     </div>
   );
 
-  if (bookedSlot) {
+  if (screen === "confirmation" && bookedSlot) {
     return (
       <main className="relative z-10 mx-auto max-w-2xl px-4 py-8 sm:px-6">
         {header}
         <div className="mt-8" data-rise="2">
-          <BookingConfirmation slot={bookedSlot} locale={locale} />
+          <BookingConfirmation
+            slot={bookedSlot}
+            locale={locale}
+            meetUrl={confirmedMeetUrl}
+          />
         </div>
       </main>
     );
   }
 
-  if (everyUnavailable) {
+  if (screen === "closed") {
+    return (
+      <main className="relative z-10 mx-auto max-w-2xl px-4 py-8 sm:px-6">
+        {header}
+        <div className="mt-8" data-rise="2">
+          <BookingClosed contactEmail={contactEmail} />
+        </div>
+      </main>
+    );
+  }
+
+  if (screen === "full") {
     return (
       <main className="relative z-10 mx-auto max-w-2xl px-4 py-8 sm:px-6">
         {header}
@@ -254,6 +280,9 @@ export function PageClient({
         </h1>
         <p className="mt-2 text-field-ink-muted">
           <RichText>{t("intro")}</RichText>
+        </p>
+        <p className="mt-2 font-semibold text-field-ink">
+          <RichText>{t("closesNotice")}</RichText>
         </p>
       </div>
 

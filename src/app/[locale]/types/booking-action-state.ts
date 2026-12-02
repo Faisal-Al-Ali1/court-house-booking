@@ -3,4 +3,5 @@ export type BookingActionState = {
   errors?: Record<string, string>;
   message?: string;
   slotId?: string;
+  meetUrl?: string | null;
 };

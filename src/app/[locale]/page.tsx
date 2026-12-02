@@ -9,7 +9,9 @@ import { RichText } from "@/core/new-components/common/ltr-run";
 import { bookingsRepo } from "@/repositories/bookings";
 import { isFailure } from "@/core/types/results/results";
 import { BOOKED_COOKIE } from "@/lib/booked-cookie";
+import { isBookingClosed } from "@/lib/booking-window";
 import { confirmFromRequest } from "@/lib/confirm-from-request";
+import { readMeetUrl } from "@/lib/meet-url";
 import { requireSessionSecret } from "@/lib/signed-ref";
 import { generateSlots, isSlotPast } from "@/lib/slots";
 import { PageClient } from "./page-client";
@@ -68,6 +70,7 @@ export default async function HomePage({
     getSecret: requireSessionSecret,
     loadActive: () => bookingsRepo.listActive(),
   });
+  const meetUrl = confirmedSlotId === null ? null : readMeetUrl();
 
   return (
     <>
@@ -77,6 +80,8 @@ export default async function HomePage({
         slots={slots}
         confirmedSlotId={confirmedSlotId}
         contactEmail={contactEmail}
+        closed={isBookingClosed(now)}
+        meetUrl={meetUrl}
       />
     </>
   );
