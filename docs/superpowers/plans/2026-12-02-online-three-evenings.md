@@ -655,7 +655,7 @@ In `launch/launch-gate.test.ts`, delete the per-locale test named "venue.mapUrl 
 - [ ] **Step 6: Run everything**
 
 Run: `npm test && npm run launch-check && npx tsc --noEmit && npm run lint`
-Expected: all pass; the launch check reports 5 tests.
+Expected: all pass; the launch check reports 7 tests (it had 9 and loses the two map-link checks).
 
 - [ ] **Step 7: Commit**
 
