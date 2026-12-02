@@ -67,6 +67,8 @@
     "fullLocation": "{name}، {address}"
   },
   "confirmation": {
+    "calendarLocation": "Google Meet",
+    "calendarJoin": "للانضمام عبر Google Meet: {url}",
     "eventSummary": "مقابلة Court House+",
     "dateLabel": "التاريخ",
     "durationLabel": "المدة",

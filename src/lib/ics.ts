@@ -6,6 +6,7 @@ export type BuildIcsInput = {
   slotId: string;
   summary: string;
   location: string;
+  description?: string;
   locale: Locale;
   now?: Date;
 };
@@ -54,6 +55,7 @@ export function buildIcs({
   slotId,
   summary,
   location,
+  description,
   locale,
   now = new Date(),
 }: BuildIcsInput): string {
@@ -78,6 +80,9 @@ export function buildIcs({
     `DTEND:${formatUtc(end)}`,
     `SUMMARY;LANGUAGE=${locale}:${escapeText(summary)}`,
     `LOCATION:${escapeText(location)}`,
+    ...(description === undefined
+      ? []
+      : [`DESCRIPTION:${escapeText(description)}`]),
     "END:VEVENT",
     "END:VCALENDAR",
   ];

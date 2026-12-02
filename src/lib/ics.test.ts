@@ -80,3 +80,20 @@ test("evening slots convert from Amman time", () => {
 test("an unknown slot is rejected", () => {
   assert.throws(() => build({ slotId: "2026-12-08T18:07" }));
 });
+
+const MEET = "https://meet.google.com/abc-defg-hij";
+
+test("a link survives as the location and the description follows it", () => {
+  const ics = unfold(
+    build({ location: MEET, description: `Join on Google Meet: ${MEET}` }),
+  );
+  assert.ok(
+    ics.includes(
+      `LOCATION:${MEET}\r\nDESCRIPTION:Join on Google Meet: ${MEET}\r\nEND:VEVENT`,
+    ),
+  );
+});
+
+test("no description line is written when none is given", () => {
+  assert.ok(!build().includes("DESCRIPTION"));
+});

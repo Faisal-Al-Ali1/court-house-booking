@@ -6,7 +6,9 @@ import { bookingsRepo } from "@/repositories/bookings";
 import { BOOKED_COOKIE } from "@/lib/booked-cookie";
 import { confirmFromRequest } from "@/lib/confirm-from-request";
 import { buildIcs } from "@/lib/ics";
+import { calendarPlace } from "@/lib/calendar-place";
 import { ICS_SLOT_PARAM } from "@/lib/ics-href";
+import { readMeetUrl } from "@/lib/meet-url";
 import { requireSessionSecret } from "@/lib/signed-ref";
 
 export const preferredRegion = "fra1";
@@ -37,20 +39,13 @@ export async function GET(
   if (slotId === null) {
     return notFound();
   }
-  const venue = await getTranslations({ locale, namespace: "venue" });
-  const confirmation = await getTranslations({
-    locale,
-    namespace: "confirmation",
-  });
+  const t = await getTranslations({ locale });
   let body: string;
   try {
     body = buildIcs({
       slotId,
-      summary: confirmation("eventSummary"),
-      location: venue("fullLocation", {
-        name: venue("name"),
-        address: venue("address"),
-      }),
+      summary: t("confirmation.eventSummary"),
+      ...calendarPlace(t, readMeetUrl()),
       locale,
     });
   } catch (error) {

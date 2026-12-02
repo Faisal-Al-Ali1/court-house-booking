@@ -67,6 +67,8 @@
     "fullLocation": "{name}, {address}"
   },
   "confirmation": {
+    "calendarLocation": "Google Meet",
+    "calendarJoin": "Join on Google Meet: {url}",
     "eventSummary": "Court House+ interview",
     "dateLabel": "Date",
     "durationLabel": "Duration",
