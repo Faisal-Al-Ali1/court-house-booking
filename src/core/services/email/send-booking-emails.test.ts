@@ -13,6 +13,7 @@ import type { OutgoingMail } from "./types.ts";
 
 const APPLICANT_EMAIL = "applicant.secret@example.com";
 const APPLICANT_PHONE = "+962791234567";
+const MEET = "https://meet.google.com/abc-defg-hij";
 
 const CONFIG = {
   apiKey: "re_test_key",
@@ -34,7 +35,10 @@ function booking(overrides: Partial<Booking> = {}): Booking {
   };
 }
 
-function harness(transport?: (message: OutgoingMail) => Promise<void>) {
+function harness(
+  transport?: (message: OutgoingMail) => Promise<void>,
+  meetUrl: string | null = MEET,
+) {
   const sent: OutgoingMail[] = [];
   const senders = createEmailSenders({
     transport:
@@ -45,9 +49,15 @@ function harness(transport?: (message: OutgoingMail) => Promise<void>) {
     readConfig: () => CONFIG,
     readInterviewerEmail: () => "interviewer@courthouse.example",
     readInterviewerLocale: () => "en",
+    readMeetUrl: () => meetUrl,
     translatorFor,
   });
   return { sent, senders };
+}
+
+function calendarOf(message: OutgoingMail): string {
+  const [attachment] = message.attachments ?? [];
+  return attachment.content.toString("utf8").replace(/\r\n[ \t]/g, "");
 }
 
 async function captureErrors<T>(run: () => Promise<T>) {
@@ -114,6 +124,7 @@ test("missing configuration fails loudly at send time and names variables only",
     readConfig: () => readMailConfig({}),
     readInterviewerEmail: () => readInterviewerEmail({}),
     readInterviewerLocale: () => readInterviewerLocale({}),
+    readMeetUrl: () => MEET,
     translatorFor,
   });
   const { lines } = await captureErrors(async () => {
@@ -142,7 +153,7 @@ test("an unknown slot is swallowed rather than thrown", async () => {
 });
 
 test("importing the email module reads no configuration", async () => {
-  for (const name of ["RESEND_API_KEY", "MAIL_FROM", "MAIL_REPLY_TO", "INTERVIEWER_EMAIL", "INTERVIEWER_LOCALE"]) {
+  for (const name of ["RESEND_API_KEY", "MAIL_FROM", "MAIL_REPLY_TO", "INTERVIEWER_EMAIL", "INTERVIEWER_LOCALE", "MEET_URL"]) {
     assert.equal(process.env[name], undefined, name);
   }
   const emailModule = await import("./index.ts");
@@ -173,25 +184,70 @@ test("confirmation is addressed to the applicant with the Court House+ headers",
   assert.equal(message.replyTo, "hello@courthouse.example");
 });
 
-test("confirmation carries the facts the screen shows and the calendar file", async () => {
+test("confirmation carries the facts the screen shows, the link and the calendar file", async () => {
   const { senders, sent } = harness();
   await senders.sendBookingConfirmation(booking());
   const [message] = sent;
-  const addressLead = translatorFor("en")("venue.address").match(/[\p{L}\p{N}]{3,}/u)?.[0] ?? "";
-  assert.ok(addressLead.length >= 3, "venue.address has no plain word to look for");
-  for (const fact of ["7:00 PM", "Saturday 28 November 2026", "15 minutes", addressLead]) {
+  for (const fact of ["7:00 PM", "Tuesday 8 December 2026", "15 minutes", "Online, on Google Meet", "Amman time", MEET]) {
     assert.ok(message.html.includes(fact), `html: ${fact}`);
     assert.ok(message.text.includes(fact), `text: ${fact}`);
   }
+  assert.ok(message.html.includes(`href="${MEET}"`));
   assert.equal(message.attachments?.length, 1);
   const [attachment] = message.attachments ?? [];
   assert.equal(attachment.filename, "interview.ics");
   assert.match(attachment.contentType, /^text\/calendar/);
-  const rawIcs = attachment.content.toString("utf8");
-  assert.ok(rawIcs.startsWith("BEGIN:VCALENDAR\r\n"));
-  const ics = rawIcs.replace(/\r\n[ \t]/g, "");
+  assert.ok(attachment.content.toString("utf8").startsWith("BEGIN:VCALENDAR\r\n"));
+  const ics = calendarOf(message);
   assert.ok(ics.includes("DTSTART:20261208T160000Z"));
-  assert.ok(ics.includes(addressLead));
+  assert.ok(ics.includes(`LOCATION:${MEET}`));
+  assert.ok(ics.includes(`DESCRIPTION:Join on Google Meet: ${MEET}`));
+});
+
+test("without a link the applicant is told it will follow, and no link is invented", async () => {
+  const { senders, sent } = harness(undefined, null);
+  await senders.sendBookingConfirmation(booking());
+  const [message] = sent;
+  const pending = translatorFor("en")("confirmation.meetPending");
+  assert.ok(message.html.includes(pending) && message.text.includes(pending));
+  assert.ok(!message.html.includes("meet.google.com") && !message.text.includes("meet.google.com"));
+  const ics = calendarOf(message);
+  assert.ok(ics.includes("LOCATION:Google Meet"));
+  assert.ok(!ics.includes("DESCRIPTION"));
+});
+
+test("with a link the applicant is not told it will follow", async () => {
+  const { senders, sent } = harness();
+  await senders.sendBookingConfirmation(booking());
+  const pending = translatorFor("en")("confirmation.meetPending");
+  assert.ok(!sent[0].text.includes(pending));
+});
+
+test("an Arabic confirmation keeps the link whole and isolates the date digits", async () => {
+  const { senders, sent } = harness();
+  await senders.sendBookingConfirmation(booking({ locale: "ar" }));
+  const [message] = sent;
+  assert.ok(message.text.includes(MEET));
+  assert.ok(message.html.includes(`href="${MEET}"`));
+  assert.ok(message.html.includes('<span dir="ltr">7:00</span>'));
+  assert.ok(/<span dir="ltr">8<\/span>/.test(message.html));
+  assert.ok(/<span dir="ltr">2026<\/span>/.test(message.html));
+});
+
+test("the interviewer's subject names the day as well as the time", async () => {
+  const { senders, sent } = harness();
+  await senders.sendInterviewerNotification({ ...booking(), phone: APPLICANT_PHONE });
+  const [message] = sent;
+  assert.equal(message.subject, "New interview booking: Tuesday 8 December 2026, 7:00 PM");
+});
+
+test("a cancellation names the evening that was cancelled", async () => {
+  const { senders, sent } = harness();
+  await senders.sendCancellation(booking({ slotId: "2026-12-09T18:00" }));
+  const [message] = sent;
+  assert.ok(message.text.includes("Wednesday 9 December 2026"));
+  assert.ok(message.text.includes("6:00 PM"));
+  assert.ok(!message.text.includes("meet.google.com"));
 });
 
 test("the applicant's locale picks the language, direction and subject", async () => {
@@ -210,14 +266,6 @@ test("Arabic bodies isolate times, dates and numbers", async () => {
   await senders.sendBookingConfirmation(booking({ locale: "ar" }));
   const [message] = sent;
   assert.ok(message.html.includes('<span dir="ltr">7:00</span>'));
-  const liveDate = translatorFor("ar")("booking.eventDate");
-  const dateDigits = liveDate.match(/[0-9]+/)?.[0];
-  if (dateDigits !== undefined) {
-    assert.ok(
-      new RegExp(`<span dir="ltr">[^<]*${dateDigits}[^<]*</span>`).test(message.html),
-      "the Arabic date digits are isolated",
-    );
-  }
   assert.ok(message.text.includes("\u200E"));
 });
 
@@ -319,6 +367,7 @@ test("the notification renders in the configured interviewer locale", async () =
     readConfig: () => CONFIG,
     readInterviewerEmail: () => "interviewer@courthouse.example",
     readInterviewerLocale: () => "ar",
+    readMeetUrl: () => MEET,
     translatorFor,
   });
   await senders.sendInterviewerNotification({ ...booking(), phone: APPLICANT_PHONE });

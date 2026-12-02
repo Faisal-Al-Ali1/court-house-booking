@@ -9,6 +9,7 @@ export type ApplicantConfirmationInput = {
   locale: Locale;
   name: string;
   facts: SlotFacts;
+  meetUrl: string | null;
 };
 
 export function renderApplicantConfirmation({
@@ -16,6 +17,7 @@ export function renderApplicantConfirmation({
   locale,
   name,
   facts,
+  meetUrl,
 }: ApplicantConfirmationInput): RenderedEmail {
   const content: EmailContent = {
     locale,
@@ -24,17 +26,20 @@ export function renderApplicantConfirmation({
       t("email.confirmation.greeting", { name }),
       t("email.confirmation.intro"),
       t("email.confirmation.calendar"),
+      t("booking.timeZoneNote"),
       t("booking.confirmed.note"),
+      ...(meetUrl === null ? [t("confirmation.meetPending")] : []),
     ],
     rows: [
       { label: t("confirmation.timeLabel"), value: facts.time },
       { label: t("confirmation.dateLabel"), value: facts.date },
       { label: t("confirmation.durationLabel"), value: facts.duration },
-      { label: t("confirmation.venueLabel"), value: facts.venue },
+      { label: t("confirmation.whereLabel"), value: facts.where },
     ],
-    links: facts.mapUrl
-      ? [{ label: t("confirmation.openMap"), url: facts.mapUrl }]
-      : [],
+    links:
+      meetUrl === null
+        ? []
+        : [{ label: t("confirmation.joinMeet"), url: meetUrl }],
     footer: t("email.footer"),
   };
   return {

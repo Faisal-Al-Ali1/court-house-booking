@@ -33,7 +33,7 @@ export function renderInterviewerNotification({
   };
   return {
     subject: isolateText(
-      t("email.notification.subject", { time: facts.time }),
+      t("email.notification.subject", { date: facts.date, time: facts.time }),
       locale,
     ),
     html: renderHtml(content),

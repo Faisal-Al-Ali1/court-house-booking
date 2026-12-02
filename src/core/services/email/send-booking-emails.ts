@@ -1,3 +1,4 @@
+import { calendarPlace } from "../../../lib/calendar-place.ts";
 import { buildIcs } from "../../../lib/ics.ts";
 import type { Booking } from "../../../repositories/bookings/types.ts";
 import type { Locale } from "../../i18n/routing.ts";
@@ -7,7 +8,7 @@ import {
   formatFrom,
   type MailConfig,
 } from "./client.ts";
-import { buildSlotFacts, venueLocation } from "./slot-facts.ts";
+import { buildSlotFacts } from "./slot-facts.ts";
 import { renderApplicantConfirmation } from "./templates/applicant-confirmation.ts";
 import { renderCancellation } from "./templates/cancellation.ts";
 import { renderInterviewerNotification } from "./templates/interviewer-notification.ts";
@@ -26,6 +27,7 @@ export type EmailDeps = {
   readConfig: () => MailConfig;
   readInterviewerEmail: () => string;
   readInterviewerLocale: () => Locale;
+  readMeetUrl: () => string | null;
   translatorFor: (locale: Locale) => Translate;
 };
 
@@ -87,10 +89,13 @@ export function createEmailSenders(deps: EmailDeps): EmailSenders {
       await guarded("confirmation", async () => {
         const t = deps.translatorFor(booking.locale);
         const facts = buildSlotFacts(t, booking.slotId, booking.locale);
+        const meetUrl = deps.readMeetUrl();
+        const place = calendarPlace(t, meetUrl);
         const ics = buildIcs({
           slotId: booking.slotId,
           summary: t("confirmation.eventSummary"),
-          location: venueLocation(t),
+          location: place.location,
+          description: place.description,
           locale: booking.locale,
         });
         await deliver(
@@ -100,6 +105,7 @@ export function createEmailSenders(deps: EmailDeps): EmailSenders {
             locale: booking.locale,
             name: booking.name,
             facts,
+            meetUrl,
           }),
           [
             {

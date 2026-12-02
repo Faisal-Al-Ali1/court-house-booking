@@ -8,6 +8,12 @@
   "booking": {
     "intro": "Choose a 15-minute interview slot on Saturday 28 November 2026.",
     "eventDate": "Saturday 28 November 2026",
+    "dates": {
+      "2026-12-08": "Tuesday 8 December 2026",
+      "2026-12-09": "Wednesday 9 December 2026",
+      "2026-12-10": "Thursday 10 December 2026"
+    },
+    "timeZoneNote": "All times are Amman time (GMT+3).",
     "stepOf": "Step <n>{current}</n> of <n>{total}</n>",
     "stepDetails": "Your details",
     "stepSlot": "Choose a time",
@@ -38,7 +44,7 @@
     "confirmed": {
       "title": "You are booked",
       "body": "Your interview starts at <n>{time}</n>.",
-      "note": "Please arrive a few minutes early."
+      "note": "Please join a few minutes early."
     },
     "fullyBooked": {
       "title": "All interview slots are taken",
@@ -69,6 +75,10 @@
   "confirmation": {
     "calendarLocation": "Google Meet",
     "calendarJoin": "Join on Google Meet: {url}",
+    "whereLabel": "Where",
+    "where": "Online, on Google Meet",
+    "joinMeet": "Join on Google Meet",
+    "meetPending": "Your Google Meet link will be sent to you by email before your interview.",
     "eventSummary": "Court House+ interview",
     "dateLabel": "Date",
     "durationLabel": "Duration",
@@ -86,11 +96,11 @@
       "subject": "Your Court House+ interview is booked",
       "heading": "You are booked",
       "greeting": "Hello {name},",
-      "intro": "Your interview with Court House+ is confirmed. These are the details.",
+      "intro": "Your online interview with Court House+ is confirmed. These are the details.",
       "calendar": "A calendar file is attached so you can add the interview to your calendar."
     },
     "notification": {
-      "subject": "New interview booking at {time}",
+      "subject": "New interview booking: {date}, {time}",
       "heading": "New interview booking",
       "intro": "An applicant has booked an interview slot.",
       "nameLabel": "Name",
