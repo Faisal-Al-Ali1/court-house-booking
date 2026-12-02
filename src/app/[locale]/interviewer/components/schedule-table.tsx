@@ -1,14 +1,30 @@
-import { Fragment } from "react";
 import { useTranslations } from "next-intl";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
 import { formatSlotTime } from "@/lib/format-time";
 import { dialHref } from "../utils/dial-href";
+import type { EventDate } from "@/core/config/event";
+import type { ScheduleRow } from "../types/schedule-row";
 import type { ScheduleTableProps } from "../types/schedule-table-props";
 
 const MARK_BASE =
   "inline-flex min-h-10 items-center rounded-md border px-3 text-sm font-semibold disabled:opacity-60";
 const MARK_OFF = "border-rule-strong bg-ground text-ink";
 const MARK_ON = "border-accent bg-accent text-accent-ink";
+
+type DayGroup = { date: EventDate; rows: ScheduleRow[] };
+
+function groupByDate(rows: readonly ScheduleRow[]): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const row of rows) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === row.date) {
+      last.rows.push(row);
+    } else {
+      groups.push({ date: row.date, rows: [row] });
+    }
+  }
+  return groups;
+}
 
 export function ScheduleTable({
   rows,
@@ -30,30 +46,27 @@ export function ScheduleTable({
           <th scope="col">{t("columns.action")}</th>
         </tr>
       </thead>
-      <tbody>
-        {rows.map((row, index) => {
-          const opensDate = index === 0 || rows[index - 1].date !== row.date;
-          const isNext = row.slotId === nextSlotId;
-          const busy = row.slotId === pendingSlotId;
-          const surface = row.applicant
-            ? `border-rule bg-ground-raised ${row.past ? "text-ink-muted" : "text-ink"}`
-            : "border-rule bg-slot-taken-surface text-slot-taken-ink";
-          const edge = isNext ? "border-s-4 border-s-accent" : "";
+      {groupByDate(rows).map((group, groupIndex) => (
+        <tbody key={group.date}>
+          <tr>
+            <th
+              colSpan={3}
+              scope="rowgroup"
+              className={`px-1 pb-1 text-start text-lg font-bold text-ink ${groupIndex === 0 ? "pt-2" : "pt-6"}`}
+            >
+              <RichText>{dates(group.date)}</RichText>
+            </th>
+          </tr>
+          {group.rows.map((row) => {
+            const isNext = row.slotId === nextSlotId;
+            const busy = row.slotId === pendingSlotId;
+            const surface = row.applicant
+              ? `border-rule bg-ground-raised ${row.past ? "text-ink-muted" : "text-ink"}`
+              : "border-rule bg-slot-taken-surface text-slot-taken-ink";
+            const edge = isNext ? "border-s-4 border-s-accent" : "";
 
-          return (
-            <Fragment key={row.slotId}>
-              {opensDate ? (
-                <tr>
-                  <th
-                    colSpan={3}
-                    scope="colgroup"
-                    className={`px-1 pb-1 text-start text-lg font-bold text-ink ${index === 0 ? "pt-2" : "pt-6"}`}
-                  >
-                    <RichText>{dates(row.date)}</RichText>
-                  </th>
-                </tr>
-              ) : null}
-              <tr aria-current={isNext ? "time" : undefined}>
+            return (
+              <tr key={row.slotId} aria-current={isNext ? "time" : undefined}>
                 <th
                   scope="row"
                   className={`whitespace-nowrap rounded-s-md border-y border-s px-3 py-3 align-top text-start text-base font-semibold ${surface} ${edge}`}
@@ -143,10 +156,10 @@ export function ScheduleTable({
                   ) : null}
                 </td>
               </tr>
-            </Fragment>
-          );
-        })}
-      </tbody>
+            );
+          })}
+        </tbody>
+      ))}
     </table>
   );
 }
