@@ -1,7 +1,9 @@
+import type { EventDate } from "@/core/config/event";
 import type { Attendance } from "@/repositories/bookings";
 
 export type ScheduleRow = {
   slotId: string;
+  date: EventDate;
   startMinutes: number;
   past: boolean;
   attendance: Attendance | null;

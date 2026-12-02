@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LtrRun } from "../ltr-run";
+import { LtrRun, RichText } from "../ltr-run";
 import type { DropdownProps } from "./dropdown-props";
 
 const TRIGGER =
@@ -115,8 +115,21 @@ export function Dropdown({
         onKeyDown={onKeyDown}
         className={`${TRIGGER} ${invalid ? "border-2 border-accent" : "border-rule-strong"}`}
       >
-        <span className={selected ? "text-ink" : "text-ink-muted"}>
-          {selected ? <LtrRun>{selected.label}</LtrRun> : placeholder}
+        <span
+          className={`flex flex-wrap items-baseline gap-x-3 ${selected ? "text-ink" : "text-ink-muted"}`}
+        >
+          {selected ? (
+            <>
+              <LtrRun>{selected.label}</LtrRun>
+              {selected.detail ? (
+                <span className="text-sm text-ink-muted">
+                  <RichText>{selected.detail}</RichText>
+                </span>
+              ) : null}
+            </>
+          ) : (
+            placeholder
+          )}
         </span>
         <svg
           viewBox="0 0 24 24"
@@ -150,11 +163,18 @@ export function Dropdown({
                 commit(index);
               }}
               onPointerEnter={() => setActive(index)}
-              className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${
+              className={`flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 px-3 text-base ${
                 index === active ? "bg-accent text-accent-ink" : "text-ink"
               }`}
             >
               <LtrRun>{option.label}</LtrRun>
+              {option.detail ? (
+                <span
+                  className={`text-sm ${index === active ? "text-accent-ink" : "text-ink-muted"}`}
+                >
+                  <RichText>{option.detail}</RichText>
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>

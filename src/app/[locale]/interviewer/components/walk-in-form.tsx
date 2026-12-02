@@ -19,6 +19,7 @@ export function WalkInForm({ locale, freeSlots, onAdded }: WalkInFormProps) {
   const t = useTranslations("interviewer.walkIn");
   const fields = useTranslations("booking.fields");
   const errors = useTranslations("booking.errors");
+  const dates = useTranslations("booking.dates");
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(addWalkIn, IDLE_STATE);
   const [slotId, setSlotId] = useState("");
@@ -99,6 +100,7 @@ export function WalkInForm({ locale, freeSlots, onAdded }: WalkInFormProps) {
                 { startMinutes: row.startMinutes },
                 locale,
               ),
+              detail: dates(row.date),
             }))}
           />
         </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { LtrRun } from "@/core/new-components/common/ltr-run";
+import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
 import { formatSlotTime } from "@/lib/format-time";
 import { cancelBooking } from "../actions/cancel-booking";
 import type { CancelConfirmProps } from "../types/cancel-confirm-props";
@@ -16,6 +16,7 @@ export function CancelConfirm({
   onSignedOut,
 }: CancelConfirmProps) {
   const t = useTranslations("interviewer.cancel");
+  const dates = useTranslations("booking.dates");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -77,7 +78,10 @@ export function CancelConfirm({
           <h2 id="cancel-title" className="text-xl font-bold">
             {t("title")}
           </h2>
-          <p className="mt-3">
+          <p className="mt-3 font-semibold">
+            <RichText>{dates(row.date)}</RichText>
+          </p>
+          <p className="mt-1">
             {t.rich("body", {
               name: row.applicant.name,
               time: formatSlotTime(

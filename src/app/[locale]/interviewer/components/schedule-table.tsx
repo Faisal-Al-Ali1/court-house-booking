@@ -1,8 +1,7 @@
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
-import { LtrRun } from "@/core/new-components/common/ltr-run";
-import { formatBreakRange, formatSlotTime } from "@/lib/format-time";
-import { slotWindows, type SlotWindow } from "@/lib/slots";
+import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
+import { formatSlotTime } from "@/lib/format-time";
 import { dialHref } from "../utils/dial-href";
 import type { ScheduleTableProps } from "../types/schedule-table-props";
 
@@ -10,26 +9,6 @@ const MARK_BASE =
   "inline-flex min-h-10 items-center rounded-md border px-3 text-sm font-semibold disabled:opacity-60";
 const MARK_OFF = "border-rule-strong bg-ground text-ink";
 const MARK_ON = "border-accent bg-accent text-accent-ink";
-
-function isFirstSlotAfterBreak(
-  windows: readonly SlotWindow[],
-  startMinutes: number,
-): boolean {
-  return windows.some(
-    (range, index) => index > 0 && range.startMinutes === startMinutes,
-  );
-}
-
-function breakBefore(
-  windows: readonly SlotWindow[],
-  startMinutes: number,
-): SlotWindow | null {
-  if (!isFirstSlotAfterBreak(windows, startMinutes)) {
-    return null;
-  }
-  const index = windows.findIndex((range) => range.startMinutes === startMinutes);
-  return windows[index - 1];
-}
 
 export function ScheduleTable({
   rows,
@@ -40,8 +19,7 @@ export function ScheduleTable({
   onAttendance,
 }: ScheduleTableProps) {
   const t = useTranslations("interviewer");
-  const grid = useTranslations("booking.grid");
-  const windows = slotWindows();
+  const dates = useTranslations("booking.dates");
 
   return (
     <table className="w-full border-separate border-spacing-y-2 text-start">
@@ -53,8 +31,8 @@ export function ScheduleTable({
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => {
-          const previous = breakBefore(windows, row.startMinutes);
+        {rows.map((row, index) => {
+          const opensDate = index === 0 || rows[index - 1].date !== row.date;
           const isNext = row.slotId === nextSlotId;
           const busy = row.slotId === pendingSlotId;
           const surface = row.applicant
@@ -64,24 +42,15 @@ export function ScheduleTable({
 
           return (
             <Fragment key={row.slotId}>
-              {previous ? (
+              {opensDate ? (
                 <tr>
-                  <td colSpan={3} className="py-2">
-                    <div className="flex items-center gap-3 text-sm text-ink-muted">
-                      <span aria-hidden="true" className="h-px flex-1 bg-rule-strong" />
-                      <span className="flex items-center gap-2">
-                        {grid("break")}
-                        <LtrRun className="font-semibold">
-                          {formatBreakRange(
-                            previous.endMinutes,
-                            row.startMinutes,
-                            locale,
-                          )}
-                        </LtrRun>
-                      </span>
-                      <span aria-hidden="true" className="h-px flex-1 bg-rule-strong" />
-                    </div>
-                  </td>
+                  <th
+                    colSpan={3}
+                    scope="colgroup"
+                    className={`px-1 pb-1 text-start text-lg font-bold text-ink ${index === 0 ? "pt-2" : "pt-6"}`}
+                  >
+                    <RichText>{dates(row.date)}</RichText>
+                  </th>
                 </tr>
               ) : null}
               <tr aria-current={isNext ? "time" : undefined}>

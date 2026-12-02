@@ -98,7 +98,7 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
         </div>
       </div>
       <p className="mt-1 text-ink-muted">
-        <RichText>{booking("eventDate")}</RichText>
+        <RichText>{booking("eventRange")}</RichText>
       </p>
 
       <p className="sr-only">
@@ -176,6 +176,9 @@ export function PageClient({ locale, rows, nextSlotId }: PageClientProps) {
         {next?.applicant ? (
           <div className="mt-1 flex items-center justify-between gap-4">
             <div className="min-w-0">
+              <p className="text-base font-semibold">
+                <RichText>{booking(`dates.${next.date}`)}</RichText>
+              </p>
               <p className="text-2xl font-bold">
                 <LtrRun>
                   {formatSlotTime(

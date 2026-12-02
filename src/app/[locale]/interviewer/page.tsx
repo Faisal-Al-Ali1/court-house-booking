@@ -60,6 +60,7 @@ export default async function InterviewerPage({
       slotStartUtc(slot).getTime() + EVENT_CONFIG.interviewMinutes * MS_PER_MINUTE;
     return {
       slotId: slot.id,
+      date: slot.date,
       startMinutes: slot.startMinutes,
       past: endsAt <= nowMs,
       attendance: booking?.attendance ?? null,

@@ -1,6 +1,7 @@
 export type DropdownOption = {
   value: string;
   label: string;
+  detail?: string;
 };
 
 export type DropdownProps = {
