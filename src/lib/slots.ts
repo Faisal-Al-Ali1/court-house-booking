@@ -1,9 +1,7 @@
 import { EVENT_CONFIG, type EventDate } from "../core/config/event.ts";
-import { eventInstant, parseClock } from "./event-time.ts";
+import { MINUTES_PER_HOUR, eventInstant, parseClock } from "./event-time.ts";
 
 export type Slot = { id: string; date: EventDate; startMinutes: number };
-
-const MINUTES_PER_HOUR = 60;
 
 function formatClock(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);

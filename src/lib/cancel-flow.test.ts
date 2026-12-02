@@ -98,11 +98,18 @@ test("losing the race to another cancel sends no email", async () => {
     failure: {
       type: "server",
       code: BOOKING_ERROR_CODES.notFound,
-      message: "x",
+      message: "gone for layla@example.com +962791234567",
     },
   });
-  assert.equal(await runCancel(SLOT, deps), "gone");
+  const { result, lines } = await captureErrors(() => runCancel(SLOT, deps));
+  assert.equal(result, "gone");
   assert.equal(calls.notify, 0);
+  assert.equal(lines.length, 1);
+  assert.ok(lines[0].includes("cancelBooking repository failure"));
+  assert.ok(lines[0].includes(BOOKING_ERROR_CODES.notFound));
+  assert.ok(!lines[0].includes("layla@example.com"));
+  assert.ok(!lines[0].includes("+962791234567"));
+  assert.ok(!lines[0].includes("Layla"));
 });
 
 test("a database failure is reported as failed, sends no email and logs no PII", async () => {

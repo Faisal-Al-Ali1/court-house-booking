@@ -37,7 +37,11 @@ function deps(
         if (overrides.failure) {
           return {
             type: "failure",
-            failure: { type: "server", code: "database-error", message: "nope" },
+            failure: {
+              type: "server",
+              code: "database-error",
+              message: `duplicate ${booking.email} ${booking.phone}`,
+            },
           };
         }
         stored.push(booking);
@@ -125,10 +129,31 @@ test("re-adding the same person to the same slot is not a second booking", async
   assert.equal(d.notified.length, 0);
 });
 
-test("a database failure is reported and nobody is emailed", async () => {
+async function captureErrors<T>(run: () => Promise<T>) {
+  const lines: string[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => {
+    lines.push(JSON.stringify(args));
+  };
+  try {
+    const result = await run();
+    return { result, lines };
+  } finally {
+    console.error = original;
+  }
+}
+
+test("a database failure is reported, nobody is emailed and the log carries the code only", async () => {
   const d = deps({ failure: true });
-  assert.deepEqual(await runWalkIn(input, d), { status: "failed" });
+  const { result, lines } = await captureErrors(() => runWalkIn(input, d));
+  assert.deepEqual(result, { status: "failed" });
   assert.equal(d.notified.length, 0);
+  assert.equal(lines.length, 1);
+  assert.ok(lines[0].includes("walkIn repository failure"));
+  assert.ok(lines[0].includes("database-error"));
+  assert.ok(!lines[0].toLowerCase().includes("walk.in@example.com"));
+  assert.ok(!lines[0].includes(input.phone));
+  assert.ok(!lines[0].includes(input.name));
 });
 
 test("the stored email is normalised the same way the public form normalises it", async () => {

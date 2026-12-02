@@ -1,7 +1,7 @@
 import type { Locale } from "../core/i18n/routing.ts";
 import type { Slot } from "./slots.ts";
+import { MINUTES_PER_HOUR } from "./event-time.ts";
 
-const MINUTES_PER_HOUR = 60;
 const HOURS_PER_HALF_DAY = 12;
 
 const MERIDIEM = Object.freeze({

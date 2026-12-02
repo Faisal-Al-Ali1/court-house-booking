@@ -1,6 +1,6 @@
 import { EVENT_CONFIG } from "../core/config/event.ts";
 
-const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_HOUR = 60;
 const MS_PER_MINUTE = 60_000;
 
 export function parseClock(clock: string): number {
