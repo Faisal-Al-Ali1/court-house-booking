@@ -1,6 +1,13 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl";
 import { getLangDir } from "rtl-detect";
 import { Dropdown } from "@/core/new-components/common/dropdown";
@@ -22,11 +29,22 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
   const dates = useTranslations("booking.dates");
   const [open, setOpen] = useState(false);
   const [slotId, setSlotId] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [consent, setConsent] = useState(false);
+  const openButton = useRef<HTMLButtonElement>(null);
+  const focusOpenButton = useRef(false);
   const [state, formAction, pending] = useActionState(
     async (previous: WalkInState, formData: FormData) => {
       const next = await addWalkIn(previous, formData);
       if (next.status === "added") {
         setSlotId("");
+        setName("");
+        setEmail("");
+        setPhone("");
+        setConsent(false);
+        focusOpenButton.current = true;
         setOpen(false);
         onAdded();
       }
@@ -35,6 +53,17 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
     IDLE_STATE,
   );
   const base = useId();
+
+  useEffect(() => {
+    if (!open && focusOpenButton.current) {
+      focusOpenButton.current = false;
+      openButton.current?.focus();
+    }
+  }, [open]);
+
+  const chosenSlotId = addableSlots.some((row) => row.slotId === slotId)
+    ? slotId
+    : "";
 
   const invalid = state.status === "invalid" ? state.errors : {};
 
@@ -50,6 +79,7 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
   if (!open) {
     return (
       <button
+        ref={openButton}
         type="button"
         onClick={() => setOpen(true)}
         disabled={addableSlots.length === 0}
@@ -82,7 +112,14 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
         </p>
       ) : null}
 
-      <form action={formAction} className="mt-3">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          startTransition(() => formAction(formData));
+        }}
+        className="mt-3"
+      >
         <input type="hidden" name="locale" value={locale} />
 
         <label htmlFor={`${base}-slot`} className="block font-semibold">
@@ -92,7 +129,7 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
           <Dropdown
             id={`${base}-slot`}
             name="slotId"
-            value={slotId}
+            value={chosenSlotId}
             onChange={setSlotId}
             placeholder={t("choose")}
             invalid={Boolean(invalid.slotId)}
@@ -121,6 +158,8 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
             id={`${base}-name`}
             name="name"
             type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             aria-invalid={invalid.name ? true : undefined}
             className={FIELD}
           />
@@ -135,6 +174,8 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
             id={`${base}-email`}
             name="email"
             type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             dir="ltr"
             inputMode="email"
             aria-invalid={invalid.email ? true : undefined}
@@ -151,6 +192,8 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
             id={`${base}-phone`}
             name="phone"
             type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
             dir="ltr"
             inputMode="tel"
             aria-invalid={invalid.phone ? true : undefined}
@@ -165,6 +208,8 @@ export function WalkInForm({ locale, addableSlots, onAdded }: WalkInFormProps) {
             name="consent"
             type="checkbox"
             value="on"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
             aria-invalid={invalid.consent ? true : undefined}
             className="mt-1 size-6 shrink-0 accent-accent"
           />
