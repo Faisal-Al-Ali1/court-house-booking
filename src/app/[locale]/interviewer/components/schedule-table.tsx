@@ -1,8 +1,11 @@
 import { useTranslations } from "next-intl";
 import { LtrRun, RichText } from "@/core/new-components/common/ltr-run";
 import { SlotTime } from "@/core/new-components/common/slot-time";
+import { emailBreakParts } from "@/lib/email-break";
 import { dialHref } from "../utils/dial-href";
 import type { EventDate } from "@/core/config/event";
+import type { CancelButtonProps } from "../types/cancel-button-props";
+import type { EmailTextProps } from "../types/email-text-props";
 import type { ScheduleRow } from "../types/schedule-row";
 import type { ScheduleTableProps } from "../types/schedule-table-props";
 
@@ -14,6 +17,38 @@ const CANCEL =
   "inline-flex min-h-10 items-center rounded-md border border-rule-strong bg-ground px-3 text-sm font-semibold text-accent";
 
 type DayGroup = { date: EventDate; rows: ScheduleRow[] };
+
+function CancelButton({ row, onCancel, className }: CancelButtonProps) {
+  const t = useTranslations("interviewer");
+  if (!row.applicant) {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onCancel(row)}
+      aria-label={t("cancel.label", { name: row.applicant.name })}
+      className={className}
+    >
+      {t("cancel.short")}
+    </button>
+  );
+}
+
+function EmailText({ address }: EmailTextProps) {
+  const { local, domain } = emailBreakParts(address);
+  return (
+    <LtrRun>
+      {local}
+      {domain ? (
+        <>
+          <wbr />
+          {domain}
+        </>
+      ) : null}
+    </LtrRun>
+  );
+}
 
 function groupByDate(rows: readonly ScheduleRow[]): DayGroup[] {
   const groups: DayGroup[] = [];
@@ -88,7 +123,7 @@ export function ScheduleTable({
                           href={`mailto:${row.applicant.email}`}
                           className="inline-flex min-h-6 items-center text-sm underline underline-offset-4"
                         >
-                          <LtrRun>{row.applicant.email}</LtrRun>
+                          <EmailText address={row.applicant.email} />
                         </a>
                         <a
                           href={dialHref(row.applicant.phone)}
@@ -132,14 +167,11 @@ export function ScheduleTable({
                         >
                           {t("attendance.noShow")}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => onCancel(row)}
-                          aria-label={t("cancel.label", { name: row.applicant.name })}
+                        <CancelButton
+                          row={row}
+                          onCancel={onCancel}
                           className={`${CANCEL} ms-auto sm:hidden`}
-                        >
-                          {t("cancel.short")}
-                        </button>
+                        />
                       </div>
                     </>
                   ) : (
@@ -149,16 +181,7 @@ export function ScheduleTable({
                 <td
                   className={`hidden rounded-e-md border-y border-e px-2 py-3 align-top text-end sm:table-cell ${surface}`}
                 >
-                  {row.applicant ? (
-                    <button
-                      type="button"
-                      onClick={() => onCancel(row)}
-                      aria-label={t("cancel.label", { name: row.applicant.name })}
-                      className={CANCEL}
-                    >
-                      {t("cancel.short")}
-                    </button>
-                  ) : null}
+                  <CancelButton row={row} onCancel={onCancel} className={CANCEL} />
                 </td>
               </tr>
             );

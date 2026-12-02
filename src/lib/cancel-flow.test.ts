@@ -98,7 +98,7 @@ test("losing the race to another cancel sends no email", async () => {
     failure: {
       type: "server",
       code: BOOKING_ERROR_CODES.notFound,
-      message: "gone for layla@example.com +962791234567",
+      message: "gone for Layla Haddad layla@example.com +962791234567",
     },
   });
   const { result, lines } = await captureErrors(() => runCancel(SLOT, deps));

@@ -40,7 +40,7 @@ function deps(
             failure: {
               type: "server",
               code: "database-error",
-              message: `duplicate ${booking.email} ${booking.phone}`,
+              message: `duplicate ${booking.name} ${booking.email} ${booking.phone}`,
             },
           };
         }
