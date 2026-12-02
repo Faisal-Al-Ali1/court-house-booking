@@ -92,7 +92,9 @@ test("a missing secret logs loudly and confirms nothing instead of throwing", as
   }
   assert.equal(calls.count, 0);
   assert.equal(logged.length, 1);
-  assert.match(JSON.stringify(logged[0]), /SESSION_SECRET/);
+  assert.match(String(logged[0][0]), /session secret unusable/);
+  assert.deepEqual(logged[0][1], { name: "Error" });
+  assert.ok(!JSON.stringify(logged[0]).includes("is not set"));
 });
 
 test("no cookie means the secret is never needed", async () => {
@@ -182,4 +184,42 @@ test("closed: a matching booked parameter confirms with one read of the database
     SLOT,
   );
   assert.equal(calls.count, 1);
+});
+
+const RETIRED_SLOT = "2026-11-28T11:20";
+
+for (const closed of [false, true]) {
+  test(`${closed ? "closed" : "open"}: a booked parameter naming a live booking whose slot is not a current slot confirms nothing`, async () => {
+    const { loadActive } = loader({ type: "success", data: [{ ...booking, slotId: RETIRED_SLOT }] });
+    assert.equal(
+      await confirmedSlotForPage({ ...page, booked: RETIRED_SLOT, cookie: signed(), closed, loadActive }),
+      null,
+    );
+  });
+}
+
+test("open: a repeated booked parameter confirms nothing", async () => {
+  const { loadActive } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: [SLOT, SLOT], cookie: signed(), closed: false, loadActive }),
+    null,
+  );
+});
+
+test("closed: a repeated booked parameter shows the cookie holder's own slot", async () => {
+  const { loadActive } = loader(ok);
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: [SLOT, SLOT], cookie: signed(), closed: true, loadActive }),
+    SLOT,
+  );
+});
+
+test("closed: a booked parameter naming another person's slot shows the cookie holder's own slot, never the named one", async () => {
+  const OTHER_SLOT = "2026-12-10T18:00";
+  const other: Booking = { ...booking, slotId: OTHER_SLOT, email: "b@example.com" };
+  const { loadActive } = loader({ type: "success", data: [other, booking] });
+  assert.equal(
+    await confirmedSlotForPage({ ...page, booked: OTHER_SLOT, cookie: signed(), closed: true, loadActive }),
+    SLOT,
+  );
 });

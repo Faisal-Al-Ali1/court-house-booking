@@ -28,7 +28,6 @@ function verifiedCookieEmail(
   } catch (error) {
     console.error("booking confirmation disabled: session secret unusable", {
       name: error instanceof Error ? error.name : typeof error,
-      message: error instanceof Error ? error.message : undefined,
     });
     return null;
   }
@@ -76,7 +75,7 @@ export async function confirmedSlotForPage({
     return null;
   }
   const activeBookings = activeOf(await loadActive());
-  const confirmed = hasBooked
+  const confirmed = hasBooked && isValidSlotId(booked)
     ? resolveConfirmedSlot({ booked, cookieEmail: email, activeBookings })
     : null;
   if (confirmed !== null || !closed) {
