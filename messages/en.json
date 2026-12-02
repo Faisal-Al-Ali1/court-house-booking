@@ -8,7 +8,7 @@
   "booking": {
     "intro": "Choose a 15-minute online interview slot between Tuesday 8 and Thursday 10 December 2026.",
     "eventRange": "Tuesday 8 to Thursday 10 December 2026",
-    "closesNotice": "Booking closes on Sunday 6 December 2026 at 9:00 AM.",
+    "closesNotice": "Booking closes on Sunday 6 December 2026 at 9:00 AM Amman time.",
     "dates": {
       "2026-12-08": "Tuesday 8 December 2026",
       "2026-12-09": "Wednesday 9 December 2026",
@@ -50,7 +50,8 @@
     },
     "closed": {
       "title": "Booking is closed",
-      "body": "Booking closed on Sunday <n>6</n> December <n>2026</n>. If you still need an interview, please email <mail>{email}</mail>."
+      "body": "Booking closed on Sunday <n>6</n> December <n>2026</n>. If you still need an interview, please email <mail>{email}</mail>.",
+      "alreadyBooked": "Already booked? Your Google Meet link is in your confirmation email and calendar file."
     },
     "errors": {
       "nameRequired": "Please enter your full name.",
@@ -164,7 +165,7 @@
       "consent": "I confirm the applicant has checked these details and they are correct.",
       "submit": "Add",
       "submitting": "Adding…",
-      "added": "The applicant was added and sent a confirmation email.",
+      "added": "The applicant was added. A confirmation email with the Google Meet link is being sent; if it does not reach them, send them the link yourself.",
       "failed": "We could not add the applicant. Please try again.",
       "none": "No times are free",
       "close": "Close"

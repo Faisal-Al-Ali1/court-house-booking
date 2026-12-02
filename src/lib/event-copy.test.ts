@@ -8,9 +8,13 @@ import { formatSlotTime } from "./format-time.ts";
 type Locale = "en" | "ar";
 type EventCopy = {
   booking: {
+    intro: string;
+    eventRange: string;
+    timeZoneNote: string;
     dates: Record<string, string>;
     closesNotice: string;
     closed: { title: string; body: string };
+    fullyBooked: { title: string; body: string };
     fields: { privacyNotice: string };
   };
 };
@@ -56,6 +60,16 @@ function load(locale: Locale): EventCopy {
   return JSON.parse(readFileSync(path, "utf8")) as EventCopy;
 }
 
+function stripTags(text: string): string {
+  return text.replace(/<[/]?(n|mail)>/g, "");
+}
+
+function dateParts(locale: Locale, date: string): string[] {
+  const [year, month, day] = date.split("-").map(Number);
+  const weekday = WEEKDAYS[locale][new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return [`${weekday} ${day}`, MONTHS[locale][month - 1], String(year)];
+}
+
 for (const locale of ["en", "ar"] as const) {
   test(`${locale}: there is exactly one date label per event date`, () => {
     assert.deepEqual(Object.keys(load(locale).booking.dates).sort(), [...EVENT_CONFIG.dates].sort());
@@ -90,5 +104,28 @@ for (const locale of ["en", "ar"] as const) {
     const notice = load(locale).booking.fields.privacyNotice;
     assert.ok(notice.includes(`17 ${MONTHS[locale][11]} 2026`));
     assert.ok(!notice.includes("5 "));
+  });
+}
+
+for (const locale of ["en", "ar"] as const) {
+  test(`${locale}: the introduction, the range and the fully-booked panel name the first and last dates`, () => {
+    const booking = load(locale).booking;
+    const first = EVENT_CONFIG.dates[0];
+    const last = EVENT_CONFIG.dates[EVENT_CONFIG.dates.length - 1];
+    for (const [key, text] of [
+      ["intro", booking.intro],
+      ["eventRange", booking.eventRange],
+      ["fullyBooked.body", booking.fullyBooked.body],
+    ] as const) {
+      const plain = stripTags(text);
+      for (const part of [...dateParts(locale, first), ...dateParts(locale, last)]) {
+        assert.ok(plain.includes(part), `${locale} ${key}: ${part}`);
+      }
+    }
+  });
+
+  test(`${locale}: the time zone note names the configured offset`, () => {
+    const offset = `GMT+${EVENT_CONFIG.utcOffsetMinutes / 60}`;
+    assert.ok(load(locale).booking.timeZoneNote.includes(offset), `${locale} timeZoneNote: ${offset}`);
   });
 }
